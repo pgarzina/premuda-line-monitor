@@ -11,6 +11,15 @@
 8. Gmail approval returned `data.approved=true` and a `respondedAt` timestamp. Update Row stored `approved`. Another test stored `rejected`.
 9. IF filter expanded to `Premuda OR 9401`, with real normal page returning false.
 
+## Semantic comparison test progress (6 Nov 2026)
+- [x] `premuda_line_state` Data Table created, previous snapshot lookup returns empty initial item and first baseline saved.
+- [x] Second execution compared to baseline and returned `unchanged`.
+- [x] Jev second Choice node compared previous/current page text; adding only a 9604 cancellation produced `NO_RELEVANT_CHANGE`.
+- [x] New simulated 9401 cancellation produced `RELEVANT_CHANGE`.
+- [ ] **Next:** with 9401 unchanged in both pages and 9604 added only in current page, Jev must return `NO_RELEVANT_CHANGE`. Test by pinning Compare Snapshots output (no database mutation).
+- [ ] Then test disappearance of 9401 notice as `NEEDS_REVIEW`, not proof of resumed service.
+- [ ] After testing, unpin all synthetic data and implement safe snapshot persistence / event-level identity.
+
 ## Captured issues
 - Auto mapping `isSimulation` not in schema → validation error (fixed by omitting extra field).
 - Named node references need to match actual n8n names.
