@@ -46,7 +46,7 @@
 - [ ] Create a **draft** WordPress page, slug `stanje-linija`, with explicit unverified/unknown placeholders, official source links and an explanation that absence of notices does **not** certify sailing.
 - [ ] Generate a dedicated WordPress Application Password for an appropriately scoped account (do not store credentials in Git).
 - [x] Connect the built-in n8n WordPress node and verify **Get Page** works for the draft. Initial 401 `rest_forbidden` was caused by using the wrong WordPress username; corrected successfully.
-- [ ] Test **Update Page** with clearly marked sample content on the *draft only*, then verify WordPress still reports `draft` and the content changes.
+- [x] Test **Update Page** on the WordPress draft using sample content; n8n successfully updated the page (6 Nov 2026). Keep draft unpublished until safety gates are complete.
 - [ ] Keep the WordPress update node disconnected from live approval flow until incident identity, status mapping, test-data block and freshness rules are fixed.
 - [ ] Define how the status page represents multiple simultaneous sailings and retains a reliable last-checked/source timestamp without overwriting independent incidents.
 
