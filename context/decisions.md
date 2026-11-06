@@ -21,6 +21,12 @@ Current prototype hashes entire `pageText`, not the 9401 incident. If 9401 is ca
 ## ADR-007 — Safety-first publishing
 No social or WordPress publication connected yet. Test fixtures must never publish even if an approval happens. No confirmation of resumed sailing just from an empty status page.
 
+## ADR-008 — WordPress status page before social publishing
+Next milestone is a **draft** `premuda.hr/stanje-linija` page and proof-of-connection using n8n's native WordPress Page Get/Update operations. Build central status surface first; connect actual approved data only after per-incident deduplication, status mapping, staleness and simulation checks work. Social/Viber become distribution channels pointing back to the status page.
+
+## ADR-009 — Open-source release goal
+Project is intended to become public once mature. Publish a **sanitized** n8n workflow JSON with fixtures and setup documentation, not live credentials or execution history. Choose license explicitly before publication.
+
 ## Rejected/deferred approaches
 - Hard-coded announcement CSS selectors: fragile on site redesign.
 - Browser automation: unnecessary when notices arrive in server HTML.
