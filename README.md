@@ -2,7 +2,7 @@
 
 A small n8n Cloud project to monitor transport disruption notices affecting **Premuda**, starting with TP Line's catamaran **9401** and later Jadrolinija's ferry **401**. The goal is to give residents and visitors timely, source-linked updates on `premuda.hr` and community channels.
 
-> **Current stage (2026-11-06):** Working n8n **prototype** for fetching TP Line status page text, Jev classification, deduplication on a whole-page hash, Gmail approve/reject, and recording decisions in an n8n Data Table. **Not production-ready; not scheduled/publishing publicly.**
+> **Current stage (2026-11-06):** Working n8n **prototype** for fetching TP Line status page text, a newer Jev previous-vs-current semantic comparison, baseline snapshot storage and test-only per-notice event insertion. The older Gmail approve/reject branch was tested earlier but is disconnected from the newer branch. **Not production-ready; not scheduled/publishing publicly.**
 
 ## Where to start
 
@@ -14,26 +14,29 @@ A small n8n Cloud project to monitor transport disruption notices affecting **Pr
 - **[context/testing.md](context/testing.md)** — verified outcomes and test fixture notes.
 - **[context/conversation-history.md](context/conversation-history.md)** — chronological summary of our work so far.
 - **[context/next-session.md](context/next-session.md)** — precise next steps.
-- **[workflow/generate-event-key.prototype.js](workflow/generate-event-key.prototype.js)** — current example JavaScript; its shortcomings are explicitly documented.
+- **[workflow/generate-event-key.prototype.js](workflow/generate-event-key.prototype.js)** — legacy whole-page-hash implementation (not suitable for the new branch).\n- **[workflow/compare-snapshots.prototype.js](workflow/compare-snapshots.prototype.js)** — newer snapshot comparison Code node.\n- **[workflow/prepare-premuda-event.test.js](workflow/prepare-premuda-event.test.js)** — newer test-only Premuda notice extraction and event key Code node.
 - **[fixtures/](fixtures/)** — historical excerpt and safe synthetic notice examples.
 
-## Workflow (prototype)
+## Workflow (newer branch under test)
 
 ```text
-TP Line HTTP GET
-  -> HTML Extract body text (pageText)
-  -> IF contains "Premuda" OR "9401"
-     -> Jev AI classification (low-confidence fallback)
-     -> Generate eventKey (currently hashes whole page)
-     -> Data Table: If row does not exist
-     -> Data Table: Insert
-     -> Gmail: Send and wait for approval
-     -> Data Table: Update approvalStatus
+TP Line HTTP GET -> HTML Extract body text (pageText)
+  -> Get Previous Snapshot (premuda_line_state)
+  -> Compare Snapshots
+     first_snapshot -> Insert baseline
+     unchanged      -> stop
+     changed        -> Jev: relevant change for Premuda 9401?
+        NO_RELEVANT_CHANGE -> Update Snapshot
+        RELEVANT_CHANGE    -> Prepare Premuda Event (TEST-only)
+                              -> If Row Does Not Exist -> Insert event
+        NEEDS_REVIEW       -> pending safety handling
 ```
+
+The original whole-page hash -> Gmail approval flow was tested earlier, but should remain disconnected during the semantic comparison tests. **Next:** confirm duplicate test-event suppression, then advance snapshots safely on the relevant-change path after durable event handling. See [next session](context/next-session.md).
 
 ## Safety and privacy
 
-The real-world impact of publishing an inaccurate sailing status can be significant. Manual approval stays in place until line-specific event identity, freshness, parsing failure detection, and an explicit test-data publishing block have been implemented and verified. Never equate the absence of a notice with confirmed resumption.
+The real-world impact of publishing an inaccurate sailing status can be significant. `TEST-` prefixes and `approvalStatus=test` alone do **not** enforce a hard publishing block. Manual approval stays in place until line-specific event identity, freshness, parsing failure detection, and an explicit test-data publishing block have been implemented and verified. Never equate the absence of a notice with confirmed resumption.
 
 **Do not commit** n8n credentials, OAuth tokens, secrets, API keys, private email addresses, access to the Viber Community, or full workflow exports without sanitizing them first. The materials in this repo are written as a **project handoff**, not a verbatim export of personal chats.
 
