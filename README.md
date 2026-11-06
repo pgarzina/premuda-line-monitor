@@ -14,7 +14,9 @@ A small n8n Cloud project to monitor transport disruption notices affecting **Pr
 - **[context/testing.md](context/testing.md)** — verified outcomes and test fixture notes.
 - **[context/conversation-history.md](context/conversation-history.md)** — chronological summary of our work so far.
 - **[context/next-session.md](context/next-session.md)** — precise next steps.
-- **[workflow/generate-event-key.prototype.js](workflow/generate-event-key.prototype.js)** — legacy whole-page-hash implementation (not suitable for the new branch).\n- **[workflow/compare-snapshots.prototype.js](workflow/compare-snapshots.prototype.js)** — newer snapshot comparison Code node.\n- **[workflow/prepare-premuda-event.test.js](workflow/prepare-premuda-event.test.js)** — newer test-only Premuda notice extraction and event key Code node.
+- **[workflow/generate-event-key.prototype.js](workflow/generate-event-key.prototype.js)** — legacy whole-page-hash implementation (not suitable for the new branch).
+- **[workflow/compare-snapshots.prototype.js](workflow/compare-snapshots.prototype.js)** — newer snapshot comparison Code node.
+- **[workflow/prepare-premuda-event.test.js](workflow/prepare-premuda-event.test.js)** — newer test-only Premuda notice extraction and event key Code node.
 - **[fixtures/](fixtures/)** — historical excerpt and safe synthetic notice examples.
 
 ## Workflow (newer branch under test)
