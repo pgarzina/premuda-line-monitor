@@ -16,7 +16,7 @@
 - [x] Second execution compared to baseline and returned `unchanged`.
 - [x] Jev second Choice node compared previous/current page text; adding only a 9604 cancellation produced `NO_RELEVANT_CHANGE`.
 - [x] New simulated 9401 cancellation produced `RELEVANT_CHANGE`.
-- [ ] **Next:** with 9401 unchanged in both pages and 9604 added only in current page, Jev must return `NO_RELEVANT_CHANGE`. Test by pinning Compare Snapshots output (no database mutation).
+- [x] **Original deduplication regression:** 9401 unchanged in both pages with 9604 added to current page produced `NO_RELEVANT_CHANGE` in Jev (user confirmed).
 - [ ] Then test disappearance of 9401 notice as `NEEDS_REVIEW`, not proof of resumed service.
 - [ ] After testing, unpin all synthetic data and implement safe snapshot persistence / event-level identity.
 
