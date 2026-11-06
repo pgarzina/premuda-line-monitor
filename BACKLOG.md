@@ -15,7 +15,7 @@
 - **Safety:** No unattended publication in MVP. Approve/reject by email, preserve official source and original wording.
 - **Distribution goal:** premuda.hr status page, Facebook, Instagram, Viber Community; investigate feasibility and commercial limitations of Viber automation.
 
-## Already working (prototype)
+## Already working (prototype)\n\n**Newer test-only branch verified 6 Nov 2026:** `premuda_line_state` first snapshot insert / unchanged / changed, second Jev relevant-vs-irrelevant comparison, snapshot update after irrelevant change, `Prepare Premuda Event` TEST-key generation, and one test-only announcements insertion. The older nodes below document separately tested legacy functionality, not an integrated production workflow.
 
 - [x] HTTP Request retrieves TP Line HTML.
 - [x] HTML node extracts page body text.
@@ -80,7 +80,7 @@
 - [ ] Optional subscription/notification channels (email, push, etc.) for people who want alerts.
 - [ ] Historical disruption dashboard, reliability metrics, and anonymous monitoring of which source/line produces the most changes.
 
-## Proposed deduplication experiment — Jev semantic comparison (not yet implemented)
+## Deduplication experiment — Jev semantic comparison (prototype working, incomplete)
 
 Keep the user's chosen full-body HTML extraction, but separate **cheap exact-change detection** from **Jev semantic-change detection**.
 
@@ -92,7 +92,7 @@ Keep the user's chosen full-body HTML extraction, but separate **cheap exact-cha
 6. **Adjust the existing prefilter:** if a previous active Premuda notice existed but the current page omits Premuda/9401, still process the change; currently `IF current contains Premuda OR 9401` would otherwise skip it. This is a possible withdrawal/unknown, not automatic resumption.
 7. Test before production: first 9401 cancellation, unchanged page, addition of unrelated 9604, changed 9401 sailing/time, two independent 9401 sailings, disappearing notice, unrelated changes, uncertainty/fetch failure.
 
-This is a **candidate prototype**, not a proven solution or incident-level identity. Model decisions can be wrong and 9401 can have multiple sailings: retain manual approval and plan later to model stable per-sailing incident keys plus versions. Jev can choose among options, not produce a trustworthy normalized incident ID by itself.
+This is a **partly implemented prototype**: snapshot lookup, initial insert, unchanged check, unrelated-change suppression and snapshot update are tested; a new synthetic 9401 notice was classified relevant and stored as a `TEST-` event. **Repeat-event suppression after the new event insertion has not yet been confirmed, and snapshot advancement after relevant events is not implemented.** It is not a proven solution or incident-level identity. Model decisions can be wrong and 9401 can have multiple sailings: retain manual approval and plan later to model stable per-sailing incident keys plus versions. Jev can choose among options, not produce a trustworthy normalized incident ID by itself.
 
 ## Known design risks / decisions to revisit
 
