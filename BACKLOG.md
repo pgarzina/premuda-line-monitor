@@ -1,0 +1,84 @@
+# Premuda Line Monitor — MVP & Improvement Backlog
+
+**Project:** Stanje linija / Premuda Line Monitor  
+**Last updated:** 6 November 2026  
+**Owner/operating context:** Društvo Premujana, premuda.hr  
+**Purpose:** Monitor relevant sailing disruptions for Premuda, request approval, and eventually publish trustworthy announcements to the community.
+
+## Agreed MVP design
+
+- **Platform:** n8n Cloud, initially manual approval; later selective automatic publishing.
+- **Sources:** Start with TP Line status page (`https://www.tp-line.hr/hr/stanjelinija`); add Jadrolinija route 401 later. HAK may be useful as a secondary check.
+- **Relevant service:** TP Line route **9401** (Premuda); Jadrolinija route **401** once integrated.
+- **Detection:** HTTP Request → HTML extract full `body` text → IF text includes `Premuda` OR `9401` → Jev classifies the entire text. Avoid hard-coded TP Line CSS selectors in v1.
+- **Categories:** Cancellation/suspension, delay, timetable change, confirmed resumption, no relevant notice, or needs review.
+- **Safety:** No unattended publication in MVP. Approve/reject by email, preserve official source and original wording.
+- **Distribution goal:** premuda.hr status page, Facebook, Instagram, Viber Community; investigate feasibility and commercial limitations of Viber automation.
+
+## Already working (prototype)
+
+- [x] HTTP Request retrieves TP Line HTML.
+- [x] HTML node extracts page body text.
+- [x] IF node skips pages without `Premuda` or `9401`.
+- [x] Jev categorizes tested content; low-confidence fallback configured around 0.90 for testing.
+- [x] Code node creates an `eventKey` from normalized page text.
+- [x] n8n Data Table `premuda_line_announcements` stores events and prevents identical keys being inserted twice.
+- [x] Gmail approval request can be approved or rejected.
+- [x] Data Table `approvalStatus` updates to `approved` or `rejected`.
+- [x] Historical examples and simulated notices used for tests; workflow should remain inactive for public publishing.
+
+## Before enabling real alerts or publishing — important
+
+- [ ] **Fix event identity/deduplication.** Current key hashes the *whole page*. A new unrelated 9604 notice changes the hash and may trigger another approval request for an unchanged 9401 cancellation. Define separate **incident identity** (operator + route + sailing date/time/direction when known) and **notice version/status**. An update to the incident should be distinguishable from an unrelated webpage edit. Use manual review when details are missing. We may keep the v1 full-body/Jev approach and refine only this stage.
+- [ ] **Stop false positives from whole-page classification.** Test a page containing both a real 9401 notice and unrelated notices; test two different 9401 notices at once. Ensure we neither attribute an unrelated cancellation to Premuda nor collapse distinct Premuda sailings into one event. Consider isolating individual notices only if tests reveal this is necessary.
+- [ ] **Handle all event types.** The current `Generate eventKey` prototype hardcodes `status = cancelled`. Map Jev's selected route to cancellation, delay, schedule change, resumption, or needs-review; never silently label all events as cancellations.
+- [ ] **Preserve sailing specifics.** Record affected date, departure time (if provided), direction, relevant port(s), route number, reason, and exact source quote. Do not assume a whole route is suspended when only one sailing or direction is affected.
+- [ ] **Never equate missing notices with confirmed normal service.** Explicitly distinguish `no current notice`, `unknown due to fetch/parsing failure`, and `confirmed resumption`.
+- [ ] **Protect the publishing branch from test data.** Add an explicit `isSimulation` column or isolated test workflow; block publication even if a test has been approved. Clear/label old test records as appropriate.
+- [ ] **Check approval staleness.** Before publishing, ensure an approval still refers to the latest verified notice and hasn't been superseded by a later update. Set expiry/review rules for old approvals.
+- [ ] **Health/error monitoring.** Alert an administrator for failed HTTP requests, empty/malformed extraction, disappearance of expected page headings, or Jev errors; don't treat failures as normal service.
+- [ ] **Real-world test set.** Retain historical TP Line cancellation samples (including the April 14, 2026 Wayback HTML example of unrelated routes), plus examples for 9401, delays, changes, resumptions, multiple notices and mixed wording. Document expected vs actual Jev decisions, not just confidence values.
+- [ ] **Schedule and costs.** Start with a modest polling cadence (e.g. every 30 minutes), configure `Europe/Zagreb` timezone, and check n8n Cloud execution/AI usage against plan limits.
+- [ ] **Release checks.** Run with manual approval for a period; check no duplicate emails, no missed known Premuda notices, no wrong routes, and no public posts from tests.
+
+## Complete the MVP
+
+- [ ] Add a consistent Croatian approval email: operator, affected sailing, original announcement, source link, detection time and proposed public message.
+- [ ] Create `premuda.hr/stanje-linija` (or similar) with source link, verification timestamp, and clear status language.
+- [ ] Publish **approved** updates to premuda.hr using WordPress REST API or another authenticated integration.
+- [ ] Decide whether Facebook and Instagram launch with MVP or immediately after it; verify Meta permissions and account setup.
+- [ ] Prepare a copy-ready Viber Community message pending verification of feasible official automation.
+- [ ] Add basic event audit trail: detected / pending / approved / rejected / published / failed / superseded, plus time and destination.
+
+## After MVP — improvements and nice-to-haves
+
+- [ ] Add Jadrolinija route 401; test whether its traffic page or RSS includes operational cancellations.
+- [ ] Cross-check with HAK where practical, but show conflicts as needs-review rather than auto-deciding.
+- [ ] Store raw HTML snapshots and extracted text on content changes so future cancellations can become regression tests.
+- [ ] Refine incident-specific deduplication and change detection further if needed; support corrected and withdrawn announcements.
+- [ ] Expand Jev test corpus and define acceptance criteria for selective automatic publication based on observed correctness, not confidence alone.
+- [ ] Introduce automatic posting only for narrow, clearly verified cases, retaining human fallback and a kill switch.
+- [ ] Add branded Instagram image templates and tailored Facebook/Viber copy.
+- [ ] Investigate official Viber Community integration and recurring fees; avoid unofficial browser automation for public notifications.
+- [ ] Explore TP Line's timetable JSON/GTFS data for scheduled departure context (not as proof of live operating status).
+- [ ] Optional subscription/notification channels (email, push, etc.) for people who want alerts.
+- [ ] Historical disruption dashboard, reliability metrics, and anonymous monitoring of which source/line produces the most changes.
+
+## Known design risks / decisions to revisit
+
+1. **Whole-page hash duplicates:** unrelated line changes (e.g. 9604) produce a new `eventKey` for the unchanged 9401 notice.
+2. **Whole-page AI classification:** one page may contain multiple unrelated or contradictory announcements; a single classification can lose detail.
+3. **Web content changes:** generic `body` extraction is less CSS-sensitive but may include navigation, unrelated status text, or unexpected markup. Use health checks and fallback review.
+4. **AI confidence ≠ verified accuracy:** playground success is encouraging, but not an operational accuracy measure.
+5. **Publishing sensitivity:** a disruption announcement can affect people's travel plans; require evidence, freshness, affected sailing and source attribution.
+6. **Approval vs publication:** an approved row does not mean a public post was successfully published; track these statuses separately.
+
+## Next session (suggested)
+
+1. Make the `Generate eventKey` logic avoid duplicates caused by unrelated webpage changes, **without abandoning whole-body extraction**.
+2. Test with **9401 cancelled**, then **9401 + 9604 cancelled**, ensuring the second state does not create a duplicate 9401 approval request.
+3. Extend the status mapping beyond `cancelled` and add tests for ambiguous/resumption cases.
+
+---
+
+*Working backlog: update as real cancellations and website changes expose gaps. Keep MVP deliberately small; improve based on observed failure modes.*
