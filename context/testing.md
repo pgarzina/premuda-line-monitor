@@ -17,8 +17,13 @@
 - [x] Jev second Choice node compared previous/current page text; adding only a 9604 cancellation produced `NO_RELEVANT_CHANGE`.
 - [x] New simulated 9401 cancellation produced `RELEVANT_CHANGE`.
 - [x] **Original deduplication regression:** 9401 unchanged in both pages with 9604 added to current page produced `NO_RELEVANT_CHANGE` in Jev (user confirmed).
+- [x] Data Table lookup fixed: `Get Previous Snapshot` correctly found lineKey `TPLine-9401` (row ID 2); malformed empty-key row removed. Exact pinned HTML vs saved snapshot returned `unchanged`.
+- [x] Snapshot lifecycle: after deleting rows, `first_snapshot` inserted baseline; later unrelated changes produced `changed` → Jev `NO_RELEVANT_CHANGE` → `Update Snapshot` updated an existing row (not an insert).
+- [x] New 07.11.2026 synthetic 9401 cancellation while prior 06.11.2026 9401 notice remained: Jev `RELEVANT_CHANGE`.
+- [x] `Prepare Premuda Event` produced expected notice-level event, after code was confirmed refreshed; `If Row Does Not Exist` passed it, and announcements table stored `TEST-TPLine-9401-07.11.2026-876cf02b`, `status=interrupted`, `approvalStatus=test`.
+- [ ] **Next test:** rerun same pinned relevant-change HTML and verify duplicate blocked by `If Row Does Not Exist`. This has NOT been confirmed yet.
 - [ ] Then test disappearance of 9401 notice as `NEEDS_REVIEW`, not proof of resumed service.
-- [ ] After testing, unpin all synthetic data and implement safe snapshot persistence / event-level identity.
+- [ ] After testing, unpin all synthetic data and implement safe *relevant-branch* snapshot persistence / event-level identity.
 
 ## Captured issues
 - Auto mapping `isSimulation` not in schema → validation error (fixed by omitting extra field).
