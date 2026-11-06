@@ -41,6 +41,14 @@
 - [ ] **Schedule and costs.** Start with a modest polling cadence (e.g. every 30 minutes), configure `Europe/Zagreb` timezone, and check n8n Cloud execution/AI usage against plan limits.
 - [ ] **Release checks.** Run with manual approval for a period; check no duplicate emails, no missed known Premuda notices, no wrong routes, and no public posts from tests.
 
+## Immediate next step — WordPress integration (6 Nov 2026)
+
+- [ ] Create a **draft** WordPress page, slug `stanje-linija`, with explicit unverified/unknown placeholders, official source links and an explanation that absence of notices does **not** certify sailing.
+- [ ] Generate a dedicated WordPress Application Password for an appropriately scoped account (do not store credentials in Git).
+- [ ] In n8n Cloud connect the built-in WordPress node; test **Get Page** against the new draft page first; then test **Update Page** with a clearly marked sample on the draft only.
+- [ ] Keep the WordPress update node disconnected from live approval flow until incident identity, status mapping, test-data block and freshness rules are fixed.
+- [ ] Define how the status page represents multiple simultaneous sailings and retains a reliable last-checked/source timestamp without overwriting independent incidents.
+
 ## Complete the MVP
 
 - [ ] Add a consistent Croatian approval email: operator, affected sailing, original announcement, source link, detection time and proposed public message.
@@ -49,6 +57,13 @@
 - [ ] Decide whether Facebook and Instagram launch with MVP or immediately after it; verify Meta permissions and account setup.
 - [ ] Prepare a copy-ready Viber Community message pending verification of feasible official automation.
 - [ ] Add basic event audit trail: detected / pending / approved / rejected / published / failed / superseded, plus time and destination.
+
+## Open-source readiness (planned)
+
+- [ ] Export a sanitized n8n workflow JSON after the MVP stabilizes; verify no tokens, authorization headers, private email addresses, credential IDs/names, URLs for internal n8n instances or personal data leak. Exports may still contain sensitive configuration even if secrets are omitted.
+- [ ] Include import/setup instructions, environment variables/placeholders, WordPress credentials setup, TypeSafe/Jev configuration, Data Table schema and example fixtures.
+- [ ] Add license (user choice), contribution guidelines, issue templates and a public-facing privacy/security README before making repo public.
+- [ ] Ensure examples use synthetic data or permitted historical public notices; do not distribute private n8n execution logs or approval messages.
 
 ## After MVP — improvements and nice-to-haves
 
