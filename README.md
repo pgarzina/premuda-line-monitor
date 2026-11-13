@@ -7,6 +7,7 @@ A small n8n Cloud project to monitor transport disruption notices affecting **Pr
 ## Where to start
 
 - **[MVP_PLAN.md](MVP_PLAN.md)** — canonical MVP scope, five milestones, launch acceptance criteria and exact next test.
+- **[TIME_LOG.md](TIME_LOG.md)** — estimated project hours to date, assumptions, and a running log for future hands-on sessions.
 - **[BACKLOG.md](BACKLOG.md)** — MVP blockers and enhancements, with checkboxes.
 - **[context/README.md](context/README.md)** — project history and detailed handoff material, reconstructed from the ChatGPT build conversation.
 - **[context/requirements.md](context/requirements.md)** — user goals, scope and constraints.
