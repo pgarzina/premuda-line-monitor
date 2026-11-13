@@ -25,6 +25,17 @@
 - [ ] Then test disappearance of 9401 notice as `NEEDS_REVIEW`, not proof of resumed service.
 - [ ] After testing, unpin all synthetic data and implement safe *relevant-branch* snapshot persistence / event-level identity.
 
+## Additional tests confirmed by user (12–13 Nov 2026 discussion)
+
+- [x] Re-running the 07.11 synthetic `TEST-` event caused `If Row Does Not Exist` to suppress duplicate insertion.
+- [x] Existing-event snapshot advance test: second identical run followed `Has Page Changed? = false`.
+- [x] Two new 08.11 and 09.11 synthetic 9401 notices: `Prepare Premuda Event` emitted 2 items; `Insert Premuda Event` stored both. Snapshot updated and next identical run followed false/unchanged path.
+- [x] Parallel `If Event Already Exists` check was observed passing after insertion; disconnected that branch to avoid relying on nondeterministic check/write order.
+- [x] `Collect Premuda Events` returned one item with `eventCount=2` for 10.11 and 11.11 notices.
+- [x] `Get Stored Premuda Events` returned 9 stored TP Line 9401 records.
+- [ ] `Find Missing Premuda Events` Code node was proposed, **not yet confirmed tested**.
+- [ ] Verify mixed new/existing batch, all-existing batch, partial insertion failure, and complete re-read before snapshot advancement.
+
 ## Captured issues
 - Auto mapping `isSimulation` not in schema → validation error (fixed by omitting extra field).
 - Named node references need to match actual n8n names.
