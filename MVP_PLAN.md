@@ -179,3 +179,16 @@ Legacy `If Row Does Not Exist -> Insert Premuda Event -> Update Snapshot` nodes 
 **Effort tracking:** See [TIME_LOG.md](TIME_LOG.md) for the clearly labeled retrospective 10–20 h estimate and future session log. This update does not add unmeasured hours.
 
 **Working style:** One n8n node and one observable test at a time. Keep GitHub handoff docs current. Never commit n8n tokens, access credentials or unsanitized workflow exports.
+
+## 8. Exported workflow wiring audit (13 November 2026)
+
+**Evidence:** User supplied an n8n JSON workflow export with 30 nodes. The export is not committed because it contains credential references and a personal approval recipient. Workflow `active=false`. `pinData` includes the manual trigger and synthetic `HTML` page text only; the two verification nodes are unpinned, consistent with user report.
+
+- The active batch path is correctly connected: `Prepare Premuda Event → Collect Premuda Events → Get Stored Premuda Events → Find Missing Premuda Events → Has Missing Premuda Events?`; True goes via `Expand Missing Premuda Events → Insert Missing Premuda Events` and False skips to `Get Stored Premuda Events (Verify)`; both converge at `Verify Complete Premuda Batch → All Premuda Events Stored?`.
+- **Critical current gap:** `All Premuda Events Stored?` has *no outgoing connections*. Neither True nor False routes to `Update Snapshot`. The `Update Snapshot` node is instead reached from `TypeSafe AI1`'s NO_RELEVANT_CHANGE output and an older orphan `Insert Premuda Event` node. Thus new relevant verified events cannot advance the page snapshot via the active batch path. Proposed connection: only the final True branch may reach a safely guarded snapshot update; False must not update. Do **not** execute this write path while synthetic `HTML` is pinned.
+- `Is First Snapshot?` True unconditionally calls `Insert row1` (baseline), then stops. If an active 9401 disruption exists on the first poll it could be silently baselined without creating an event.
+- `TypeSafe AI1`'s NEEDS_REVIEW output is unconnected; there is no operational alert. Classified NO_RELEVANT_CHANGE currently updates snapshot, requiring confidence validation before production. Exceptions from `Prepare Premuda Event` and Data Table insertion have no explicit alert/error workflow.
+- Read-then-insert event deduplication has no verified concurrency/unique-key protection. `isSimulation` is omitted from announcement-table writes; explicit pre-publication TEST guard will be required when email/WordPress paths are connected.
+- The disconnected legacy `TypeSafe AI`, `Generate eventKey`, approval email, WordPress and older `Insert Premuda Event` path remain present. They should be archived/removed only after successful new-flow tests; do not reconnect legacy publishing paths.
+
+**Recommended next change:** Design a TEST-safe snapshot-write guard on the final True path, then connect the final gate to the guarded update and verify against a non-writing test before allowing fresh live inputs. Preserve current synthetic HTML fixture during isolation tests. After this, test first-poll active disruption, real insertion failure/partial recovery and concurrency before marking Milestone 1 complete.
