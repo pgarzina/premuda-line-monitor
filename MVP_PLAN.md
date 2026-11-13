@@ -85,7 +85,7 @@ Legacy `If Row Does Not Exist -> Insert Premuda Event -> Update Snapshot` nodes 
 - [x] Prove two new notices can be stored in a test run.
 - [x] Collect events into a single batch and read the stored 9401 records.
 - [ ] Run `Find Missing Premuda Events`; test 2 missing, 0 missing, and mixed existing/missing. **2 missing PASSED (13 Nov 2026); 0 missing and mixed remain.**
-- [ ] Insert only missing records. Make sure per-item errors and partial success cannot be mistaken for a fully stored batch; avoid parallel existence checks.
+- [ ] Insert only missing records. Make sure per-item errors and partial success cannot be mistaken for a fully stored batch; avoid parallel existence checks. **`Has Missing Premuda Events?` IF True branch passed with two missing TEST events (13 Nov 2026); split and inserts still pending.**
 - [ ] Query stored events again and compare against **every** batch `eventKey`; only on complete verification update `premuda_line_state`. Ensure no-missing batches also reach verification and advance the snapshot.
 - [ ] On failure, leave snapshot unchanged and alert/route to retry; ensure reruns are idempotent.
 - [ ] Verify overlapping executions cannot create duplicate events (schedule concurrency/unique key strategy).
@@ -170,8 +170,8 @@ Legacy `If Row Does Not Exist -> Insert Premuda Event -> Update Snapshot` nodes 
 ## 7. Exact next hands-on session
 
 1. Confirmed: `Find Missing Premuda Events` returned `eventCount=2`, `missingCount=2`, `existingCount=0`, two missing TEST events and the complete batch `eventKeys` list on 13 November 2026. This was **read-only**; neither event was inserted by that test.
-2. **Next one-node action:** Add an IF node named `Has Missing Premuda Events?` after `Find Missing Premuda Events` with numeric condition `missingCount > 0`. On the current two-missing test, expect the True output to contain 1 batch item. Preserve the False branch for all-existing batches: it must eventually reach full-batch verification, not end silently.
-3. Then add a Code node on the True branch to split `missingEvents` into individual insert items; insert only those items. Keep Gmail, WordPress and snapshot advancement disconnected for now.
+2. **Confirmed:** `Has Missing Premuda Events?` IF with numeric condition `missingCount > 0` passed its True branch with **one batch item containing two missing TEST events** (13 Nov 2026). False branch remains untested and must later reach full-batch verification, not stop silently.
+3. **Next one-node action:** Add `Expand Missing Premuda Events` Code node on the True branch to split `missingEvents` into individual insert items; expect 2 outputs. Do **not** insert until the expansion output is verified. Keep Gmail, WordPress and snapshot advancement disconnected for now.
 4. After inserting, re-query **all** stored 9401 records and verify every `eventKeys` entry against durable storage before advancing the snapshot. Test 0 missing and mixed scenarios, then forced insert failures; snapshot cannot advance after incomplete writes.
 
 **Working style:** One n8n node and one observable test at a time. Update this plan and `context/next-session.md` when milestones change. Never commit n8n tokens, access credentials or unsanitized workflow exports.
