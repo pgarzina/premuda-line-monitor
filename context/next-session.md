@@ -13,35 +13,19 @@
 - The problematic parallel `If Event Already Exists` branch was **disconnected** to avoid check-after-insert behavior.
 - New `Collect Premuda Events` Code node correctly grouped two new 10.11/11.11 synthetic notices into **one item containing two events**.
 - `Get Stored Premuda Events` (Data Table Get by `operator=TP Line` and `line=9401`, Return All) fetched **9 existing event rows**.
-- **Last checkpoint:** User has not yet confirmed executing the proposed `Find Missing Premuda Events` node; no new events should be inserted as part of that read-only comparison test.
+- **Last checkpoint (13 November 2026):** `Find Missing Premuda Events` successfully returned `eventCount=2`, `missingCount=2`, `existingCount=0`, with both 10.11/11.11 simulated events, their TEST keys, and `isSimulation=true` retained. This was read-only; no insertion took place. Zero-missing and mixed existing/missing tests are still outstanding.
 
 ## Where to continue — next one-node test
 
-1. Keep pinned HTML with exactly the existing saved snapshot text plus new 10.11 and 11.11 announcements. Before testing, inspect actual `premuda_line_state` contents; this note is not a live database read.
-2. Add `Find Missing Premuda Events` Code node after `Get Stored Premuda Events`, or execute it if it already exists. Use Mode: Run Once for All Items.
-3. Code:
-
-```js
-const batch = $('Collect Premuda Events').first().json;
-const storedEvents = $input.all().map(i => i.json).filter(e => e.eventKey);
-const storedKeys = new Set(storedEvents.map(e => e.eventKey));
-const missingEvents = batch.events.filter(e => !storedKeys.has(e.eventKey));
-const existingEvents = batch.events.filter(e => storedKeys.has(e.eventKey));
-return [{
-  json: {
-    lineKey: batch.lineKey,
-    eventCount: batch.events.length,
-    missingCount: missingEvents.length,
-    existingCount: existingEvents.length,
-    missingEvents,
-    existingEventKeys: existingEvents.map(e => e.eventKey),
-    eventKeys: batch.eventKeys
-  }
-}];
-```
-
-4. Expected only if those keys are still absent: `eventCount=2`, `missingCount=2`, `existingCount=0`. Do not connect Gmail, WordPress, Insert or Update Snapshot yet.
-5. After confirming the read-only output, implement missing-only insertion and a final **full-batch re-query verification** before advancing snapshot; test all-existing and forced-failure paths as defined in Milestone 1 of the MVP plan.
+1. The read-only `Find Missing Premuda Events` test for **2 missing** is confirmed PASS. Do not mark the combined test (2/0/mixed) complete yet.
+2. Add an **IF** node named `Has Missing Premuda Events?` immediately after `Find Missing Premuda Events`.
+   - Type: Number.
+   - Value 1: `{{ $json.missingCount }}`
+   - Operation: **is greater than**
+   - Value 2: `0`
+3. Execute just this IF node using the existing `Find Missing Premuda Events` result. Expected: **True = 1 batch item**, **False = 0** because `missingCount=2`.
+4. Keep both outputs unconnected for this test; the False branch must eventually lead to final storage verification (not stop on the all-existing case). Do not connect Gmail, WordPress or snapshot advancement.
+5. After validating the IF node, expand `missingEvents` on True into individual items for insert, implement durable full-batch re-query verification, and test zero-missing/mixed/forced-failure paths.
 
 ## Do not forget
 
