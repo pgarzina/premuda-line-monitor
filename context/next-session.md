@@ -22,11 +22,12 @@
 3. **Confirmed 13 November 2026:** `All Premuda Events Stored?` IF on Boolean `{{ $json.allStored }}` routed the verified 2/2 result to True (1 item). The False output is not yet tested; no snapshot advance confirmed.
 4. **New checkpoint:** Rerunning from the earlier part of the workflow now reaches `Has Missing Premuda Events?` False because both events exist. Its False output is not yet connected, so no execution reaches `Verify Complete Premuda Batch` or `All Premuda Events Stored?` on this path. This is expected and exposes the pending zero-missing routing work.
 5. **Confirmed by inspection of user's exported n8n JSON (13 Nov 2026):** This False→`Get Stored Premuda Events (Verify)` connection already exists, as does Insert→same Get. `Get Stored Premuda Events (Verify)` has `executeOnce=true`. This proves wiring in export, not that the all-existing execution succeeded. The workflow export is inactive and `All Premuda Events Stored?` outputs remain disconnected.
-6. **Next one-node test:** The export contains pinned mock output for `Verify Complete Premuda Batch` with `allStored=false`, `verifiedCount=1`, `missingCount=1`. Execute **only** the downstream `All Premuda Events Stored?` IF node using that mocked upstream result; expect False=1 item and True=0. Do not rerun Insert or Update Snapshot. Unpin mocked `Verify Complete Premuda Batch` result immediately afterward, then test real all-existing path.
-7. Note the pinned verification mock omits `lineKey` and `eventKeys`, so use it only for the IF gate test. Separate pinned `HTML` synthetic fixture remains in place.
-8. After unpinning the verification mock, execute the real all-existing path, then test mixed/forced-error/concurrency cases. No snapshot advance, Gmail or WordPress enabled.
-9. After all-existing and false-gate tests, add explicit failure handling and test mixed and forced-failure scenarios.
-10. Do not re-execute the existing Insert node blindly; IDs 10 and 11 are already stored. Gmail, WordPress and snapshot update remain disconnected.
+6. **Confirmed (13 November 2026):** `All Premuda Events Stored?` routed the pinned incomplete-batch mock (`allStored=false`, `verifiedCount=1`, `missingCount=1`) to **False (1 item)**. Together with earlier True=1 success, this validates both IF routing outcomes, but not end-to-end failure handling.
+7. **Next single action:** Unpin only the mocked output of `Verify Complete Premuda Batch`. Keep `HTML` pinned with synthetic notices. Do not execute Insert or update snapshot yet; once unpinned, test real all-existing route one node at a time.
+8. The pinned verification mock (until unpinned) omits `lineKey` and `eventKeys`; it was only for the isolated IF test. Separate pinned `HTML` synthetic fixture remains in place.
+9. After unpinning the verification mock, execute the real all-existing path, then test mixed/forced-error/concurrency cases. No snapshot advance, Gmail or WordPress enabled.
+10. After all-existing and false-gate tests, add explicit failure handling and test mixed and forced-failure scenarios.
+11. Do not re-execute the existing Insert node blindly; IDs 10 and 11 are already stored. Gmail, WordPress and snapshot update remain disconnected.
 
 ## Do not forget
 
