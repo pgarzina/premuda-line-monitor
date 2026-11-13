@@ -139,3 +139,7 @@ This is a **partly implemented prototype**: snapshot lookup, initial insert, unc
 ---
 
 *Working backlog: update as real cancellations and website changes expose gaps. Keep MVP deliberately small; improve based on observed failure modes.*
+
+## Decision: Defer separate Error Trigger workflow (13 Nov 2026)
+
+**Later:** Add an n8n `Error Trigger → Gmail Send` workflow (or equivalent native failure alerting) for automatic monitoring and publishing. This was planned as Step 58 but explicitly deferred to avoid overengineering the first end-to-end MVP. For the initial supervised pilot, review failed n8n executions manually and have a clear stop procedure; don't claim unattended reliability without a notification mechanism.
