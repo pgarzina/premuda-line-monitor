@@ -24,8 +24,8 @@
    - Operation: **is greater than**
    - Value 2: `0`
 3. **Confirmed 13 November 2026:** IF True branch produced one item with `missingCount=2`, both TEST `missingEvents` and the original `eventKeys` intact. The False branch has not yet been exercised.
-4. **Next one-node test:** Add a Code node named `Expand Missing Premuda Events` on the IF **True** output. Set `Run Once for All Items` and JavaScript. Split `$input.first().json.missingEvents` into one n8n item per event. Expect exactly 2 items, one for each 10/11 November TEST key, without any database write. Do not connect downstream inserts until output is verified.
-5. The IF False branch must later lead to final storage verification (not end on an all-existing batch). Once expansion passes, implement insert-only-missing and full-batch re-query verification; then test zero-missing/mixed/forced-failure paths. Keep Gmail, WordPress and snapshot advancement disconnected.
+4. **Confirmed 13 November 2026:** `Expand Missing Premuda Events` passed. Output contained 2 individual events dated 10.11 and 11.11, with distinct TEST keys, `approvalStatus=test`, `isSimulation=true` and all expected event fields. No database insert has occurred yet.
+5. **Next one-node test:** Add a Data Table **Insert** node after `Expand Missing Premuda Events`. Select `premuda_line_announcements`; explicitly map the existing columns from each input item (`eventKey`, `operator`, `line`, `status`, `announcementText`, `sourceUrl`, `approvalStatus`, `detectedAt`). The table does not currently have an `isSimulation` column, so do not implicitly map that extra input field. Keep failure handling at default stop-on-error and leave Update Snapshot/Gmail/WordPress disconnected. Execute once and inspect output/actual stored rows; **do not re-execute insert blindly** because uniqueness is not yet proven. Full-batch re-query verification is still required before snapshot advancement. The IF False branch must later also reach that verification.
 
 ## Do not forget
 
