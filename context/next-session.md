@@ -51,3 +51,9 @@ User provided full n8n JSON export (30 nodes). The workflow is **inactive** and 
 The user reports creating `Snapshot Update Guard` (Code, Run Once for All Items) connected from True output of `All Premuda Events Stored?`, and `Safe to Update Snapshot?` (IF, Boolean `$json.allowSnapshotUpdate` is true) connected after the guard. Both outputs of the new IF remain disconnected for now. This is not yet confirmed by a new export or a test.
 
 **Immediate next step:** Pin the four synthetic TEST events at `Collect Premuda Events`, pin a successful `allStored=true` True output at `All Premuda Events Stored?` (expectedCount=4, verifiedCount=4), and execute only `Snapshot Update Guard`. Expected `allowSnapshotUpdate=false`, `guardReason=test_or_invalid_events`. Stop if upstream execution is requested; do not execute Insert/Update Snapshot. Afterward test `Safe to Update Snapshot?` False branch separately, unpin fixtures, and harden the unrelated-content `NO_RELEVANT_CHANGE` snapshot write path before any live execution.
+
+## Guard verified; next wiring (13 Nov 2026)
+
+The user reported `Snapshot Update Guard` output `allowSnapshotUpdate=false`, `guardReason=test_or_invalid_events` on four synthetic TEST events, and `Safe to Update Snapshot?` routed the item to its **False** branch. This confirms test-data rejection in the new guard and IF; full production path not yet tested.
+
+**Next user action (not yet completed):** In n8n Editor, while `Insert row1`, `Insert Missing Premuda Events`, `Update Snapshot` remain disabled, connect `Safe to Update Snapshot?` True → `Update Snapshot`, disconnect `TypeSafe AI1` NO_RELEVANT_CHANGE → `Update Snapshot`, and disconnect old orphan `Insert Premuda Event` → `Update Snapshot`. False output remains disconnected. Then inspect wiring. Do not enable writes, unpin synthetic HTML or run workflow yet. Later handle first snapshot and separately guarded unrelated-change snapshot path.
