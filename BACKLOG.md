@@ -7,6 +7,25 @@
 
 > **Planning note (13 Nov 2026):** The current ordered MVP milestones, release gates, and precise next test live in **[MVP_PLAN.md](MVP_PLAN.md)**. This backlog retains implementation details and post-MVP ideas; some earlier sections describe historical/legacy approaches, not the live test-branch architecture.
 
+## Later — explicitly deferred to avoid overengineering
+
+**Default: Later unless the feature directly blocks safe launch.** The MVP is **one operator (TP Line), one route (9401), one human approval workflow and one WordPress status page**, plus simple scheduled checks and failure notification. Technical detail below is background/reference, not a requirement to build all of it immediately.
+
+- [ ] Add Jadrolinija route 401 and secondary-source cross-checking.
+- [ ] Automate posting to Viber, Facebook or Instagram, and generate branded social images; **manual Viber sharing is fine for v1**.
+- [ ] Replace human approval with automatic decisions or advanced AI confidence scoring and evaluation dashboards.
+- [ ] Build a full incident lifecycle model, incident-version reconciliation, rich sailing metadata or complex correction/resumption automation; use **manual review** for uncertain updates in v1.
+- [ ] Build distributed locks, sophisticated transaction/retry orchestration or a generalized queue; first use serialized execution and a small practical failure/retry test.
+- [ ] Build exhaustive regression suites, chaos testing, observability dashboards, uptime statistics and incident analytics; use a short smoke test and basic error email.
+- [ ] Create an admin UI, subscriber notifications, public API or historical performance dashboard.
+- [ ] Prepare public/open-source packaging, contribution templates and polished installation automation after the useful service launches.
+
+**Do not defer minimum safety:** human approval, a reliable source link, test-data/publication separation, conservative handling of unknown/withdrawn notices, safe first-poll behavior, simple alerts, and preventing a lost event from being treated as processed.
+
+See [MVP_PLAN.md — Product principle](MVP_PLAN.md) for the scope decision. If future work is nice-to-have rather than launch-blocking, add it here instead of introducing another pre-launch milestone.
+
+---
+
 ## Agreed MVP design
 
 - **Platform:** n8n Cloud, initially manual approval; later selective automatic publishing.
