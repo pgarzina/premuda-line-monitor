@@ -135,3 +135,9 @@ isSimulation: IS_SIMULATION
 ```
 
 Keep `IS_SIMULATION=true`, Gmail disconnected, and snapshot writes disabled. Purpose is to prepare explicit live mode without activating it; before switching to false, confirm `HTML` genuinely unpinned, live source matches expected structure, persisted test data cannot escape to public actions, and unknown/needs_review status is blocked *at the snapshot guard as well as email candidate selection*. Next Step 48: update existing `Snapshot Update Guard` to require a known actionable status and pending approval, fail closed on uncertain status; no new nodes. Then prepare a safe one-off live notice test with no emails or publishing until correct.
+
+## Simulation toggle done; stricter batch guard next (13 Nov 2026)
+
+User confirmed Step 47: existing `Prepare Premuda Event` was edited to use explicit `const IS_SIMULATION = true` and conditional `TEST-` key, `approvalStatus`, and `isSimulation` fields. This is user-reported and has not been checked in a new export. **Keep flag true.** Gmail remains disconnected and snapshot writes disabled.
+
+**Step 48 asked, not yet confirmed:** Replace only the `const safeEvents =` block inside existing `Snapshot Update Guard`. New checks: `events.length > 0`, match batch key count, and for every event require `isSimulation === false`, `approvalStatus === 'pending'`, `status === 'interrupted'`, a string eventKey without `TEST-`, and membership in `eventKeys`. Other statuses remain manual review for the lean MVP. Leave rest of guard unchanged; `Safe to Update Snapshot?` False still unconnected. Don't run full workflow yet, don't toggle live mode, don't send approvals or enable snapshot/publication writes. After confirmation, verify isolated TEST rejection safely, then decide on a minimal controlled live test and candidate-to-Gmail connection.
