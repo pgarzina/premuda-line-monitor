@@ -248,3 +248,12 @@ User confirmed completing Step 38: `Is First Snapshot?` TRUE no longer feeds unc
 - Only a manual trigger exists; scheduler, Gmail approval and WordPress/Viber publishing remain outside the active path. All rows/test fixtures must be reviewed and unpinned before live use.
 
 **Recommended next task:** Implement a safe notification for `Stop - Needs Review`, `First Snapshot Requires Review`, and batch failures (e.g. n8n Error Trigger workflow), then address controlled live data and startup behavior. Do not enable write nodes or remove test pins until these safety gaps are handled. This was an audit, not a completed production milestone.
+
+## 14. Lean M1 persistence smoke test passed (user report, 13 November 2026)
+
+**Passed:** User enabled `Insert Missing Premuda Events` and reran the manually triggered workflow with pinned synthetic HTML containing five 9401 notices dated 10–14 November. User confirmed results matched expectations: `Find Missing Premuda Events` saw one missing (14 November), database insert returned a new row, fresh `Verify Complete Premuda Batch` returned `expectedCount=5`, `verifiedCount=5`, `allStored=true`; `Snapshot Update Guard` rejected the TEST batch and `Safe to Update Snapshot?` took False. An earlier run with the insert node inadvertently disabled produced `expected=5, verified=4, missing=1` and failed through `Stop - Incomplete Batch`; enabling the node and rerunning recovered without losing or double-inserting events.
+
+**Scope decision:** Treat batch persistence as sufficiently smoke-tested for the *MVP test phase*; do not add more verification nodes or exhaustive failure cases. This was a disabled-node recovery, **not** a real failed database insert. Live non-simulated snapshot advancement, source interpretation, sequential scheduling, manual approval, and WordPress publication still require end-to-end testing before launch. Existing `HTML` fixture is pinned and `Update Snapshot`/`Insert row1` are disabled. To minimize test-write risk, re-disable `Insert Missing Premuda Events` before unpinning `HTML` for the first read-only live-source shadow run. Keep external publishing disconnected.
+
+**Next lean milestone:** Check actual TP Line HTML extraction/classification in a read-only shadow run; then enable a small controlled live path through human approval → WordPress, with essential safety gates. Handle non-overlapping executions when enabling the scheduler rather than engineering a lock system now.
+
