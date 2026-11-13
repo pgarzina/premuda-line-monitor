@@ -54,7 +54,7 @@ All must be true before switching on recurring public publishing:
 - Parallel `If Event Already Exists` path was removed because checks and writes could race / be ordered unexpectedly. Do not restore it.
 - `Collect Premuda Events` Code node received two new 10.11/11.11 synthetic notices and returned **one batch containing two events**.
 - `Get Stored Premuda Events` retrieved **9 rows** from `premuda_line_announcements` (filter operator=TP Line, line=9401).
-- Code for `Find Missing Premuda Events` was supplied in conversation but **its successful execution has not yet been confirmed**.
+- `Find Missing Premuda Events` **passed the 2-missing read-only test (13 Nov 2026)**: eventCount=2, missingCount=2, existingCount=0, both 10/11 Nov TEST eventKeys preserved, and both `isSimulation=true` flags retained. Zero-missing and mixed existing/missing scenarios remain untested.
 - Old Gmail approval flow separately tested approve and reject; n8n WordPress Get/Update Page independently tested against the draft. They are **not** connected to the new branch.
 
 ### Current workflow checkpoint
@@ -84,7 +84,7 @@ Legacy `If Row Does Not Exist -> Insert Premuda Event -> Update Snapshot` nodes 
 - [x] Prove individual duplicate suppression.
 - [x] Prove two new notices can be stored in a test run.
 - [x] Collect events into a single batch and read the stored 9401 records.
-- [ ] Run `Find Missing Premuda Events`; test 2 missing, 0 missing, and mixed existing/missing.
+- [ ] Run `Find Missing Premuda Events`; test 2 missing, 0 missing, and mixed existing/missing. **2 missing PASSED (13 Nov 2026); 0 missing and mixed remain.**
 - [ ] Insert only missing records. Make sure per-item errors and partial success cannot be mistaken for a fully stored batch; avoid parallel existence checks.
 - [ ] Query stored events again and compare against **every** batch `eventKey`; only on complete verification update `premuda_line_state`. Ensure no-missing batches also reach verification and advance the snapshot.
 - [ ] On failure, leave snapshot unchanged and alert/route to retry; ensure reruns are idempotent.
@@ -169,13 +169,9 @@ Legacy `If Row Does Not Exist -> Insert Premuda Event -> Update Snapshot` nodes 
 
 ## 7. Exact next hands-on session
 
-1. Confirm `Get Stored Premuda Events` still returns existing `premuda_line_announcements` records, and inspect current snapshot and HTML pin.
-2. Add/execute `Find Missing Premuda Events` after `Get Stored Premuda Events` using the earlier supplied Code snippet:
-   - `batch = $('Collect Premuda Events').first().json`
-   - `storedKeys = new Set($input.all().map(i => i.json.eventKey).filter(Boolean))`
-   - `missingEvents = batch.events.filter(e => !storedKeys.has(e.eventKey))`
-   - output `missingCount`, `existingCount`, `missingEvents`, `eventKeys`.
-3. With new simulated 10.11 and 11.11 notices, expect `eventCount=2`, `missingCount=2`, `existingCount=0` **only if those exact keys are not already in the table**. Do not write to WordPress or send Gmail.
-4. Next: implement missing-only inserts, final verification, and snapshot advancement. Re-test on zero-missing and partial-failure cases.
+1. Confirmed: `Find Missing Premuda Events` returned `eventCount=2`, `missingCount=2`, `existingCount=0`, two missing TEST events and the complete batch `eventKeys` list on 13 November 2026. This was **read-only**; neither event was inserted by that test.
+2. **Next one-node action:** Add an IF node named `Has Missing Premuda Events?` after `Find Missing Premuda Events` with numeric condition `missingCount > 0`. On the current two-missing test, expect the True output to contain 1 batch item. Preserve the False branch for all-existing batches: it must eventually reach full-batch verification, not end silently.
+3. Then add a Code node on the True branch to split `missingEvents` into individual insert items; insert only those items. Keep Gmail, WordPress and snapshot advancement disconnected for now.
+4. After inserting, re-query **all** stored 9401 records and verify every `eventKeys` entry against durable storage before advancing the snapshot. Test 0 missing and mixed scenarios, then forced insert failures; snapshot cannot advance after incomplete writes.
 
 **Working style:** One n8n node and one observable test at a time. Update this plan and `context/next-session.md` when milestones change. Never commit n8n tokens, access credentials or unsanitized workflow exports.
