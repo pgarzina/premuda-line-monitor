@@ -36,3 +36,12 @@
 - Do not advance saved snapshot after an incomplete batch, or assume disappearance of notices means sailing resumed.
 - Before a live run, unpin synthetic HTML, review test table rows, and safely build a fresh live baseline; first snapshot with active alert needs special handling.
 - This session should focus on one n8n node at a time.
+
+
+## Workflow export audit — 13 November 2026
+
+User provided full n8n JSON export (30 nodes). The workflow is **inactive** and `HTML` synthetic notices + manual trigger remain pinned; verification-node pins are absent. Do not commit the raw export (contains personal approval recipient and credential references).
+
+**Connection audit:** The active two-path batch verification is correctly wired through `All Premuda Events Stored?`, but **both IF outputs are disconnected**. `Update Snapshot` is reached only from `TypeSafe AI1` NO_RELEVANT_CHANGE and a legacy orphan `Insert Premuda Event`, not from the new final True gate. First snapshot branch stores baseline and stops even if the first observation contains an active notice. NEEDS_REVIEW is disconnected. No alerts for node failures, partial insert failure or concurrent duplicate writes yet.
+
+**Next priority:** Add an explicit guard against snapshot writes from pinned/simulated TEST events, then connect **only** `All Premuda Events Stored?` True to a guarded snapshot-update path; leave False disconnected from all writes. Do not run workflow with synthetic pinned HTML on any snapshot-writing path. Then test the new full path, first-poll behavior, failures and concurrency. Continue using one controlled test at a time but group mechanical actions when safe. The user has already unpinned the 12-record verifier fixture and the `Verify Complete Premuda Batch` false result.
