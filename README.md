@@ -4,6 +4,8 @@ A small n8n Cloud project to monitor transport disruption notices affecting **Pr
 
 > **Current stage (13 November 2026):** Test-only n8n prototype with snapshot and semantic comparison, per-notice event deduplication, multiple-event insertion, and a new batch verification path in progress. Legacy Gmail approval and WordPress draft integration were separately tested but are **not connected** to the new branch. **Not production-ready; no recurring public publishing.**
 
+> **MVP scope rule:** Don't overengineer. Ship the smallest safe, useful flow for **TP Line 9401 → manual approval → premuda.hr status page**. Nonessential features belong in [Later](BACKLOG.md). See the [MVP scope guardrails](MVP_PLAN.md) before adding nodes or features.
+
 ## Where to start
 
 - **[MVP_PLAN.md](MVP_PLAN.md)** — canonical MVP scope, five milestones, launch acceptance criteria and exact next test.
