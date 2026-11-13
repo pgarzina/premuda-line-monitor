@@ -17,17 +17,11 @@
 
 ## Where to continue — next one-node test
 
-1. **Passed:** `Find Missing Premuda Events` identified two missing TEST notices. `Has Missing Premuda Events?` True branch, `Expand Missing Premuda Events`, `Insert Missing Premuda Events`, independent `Get Stored Premuda Events (Verify)` and `Verify Complete Premuda Batch` all passed for this two-new-events scenario.
-2. **Verified `Verify Complete Premuda Batch` output:** `expectedCount=2`, `verifiedCount=2`, `missingCount=0`, `duplicateCount=0`, `allStored=true` and the two original TEST event keys. No snapshot update in the new path.
-3. **Confirmed 13 November 2026:** `All Premuda Events Stored?` IF on Boolean `{{ $json.allStored }}` routed the verified 2/2 result to True (1 item). The False output is not yet tested; no snapshot advance confirmed.
-4. **New checkpoint:** Rerunning from the earlier part of the workflow now reaches `Has Missing Premuda Events?` False because both events exist. Its False output is not yet connected, so no execution reaches `Verify Complete Premuda Batch` or `All Premuda Events Stored?` on this path. This is expected and exposes the pending zero-missing routing work.
-5. **Confirmed by inspection of user's exported n8n JSON (13 Nov 2026):** This False→`Get Stored Premuda Events (Verify)` connection already exists, as does Insert→same Get. `Get Stored Premuda Events (Verify)` has `executeOnce=true`. This proves wiring in export, not that the all-existing execution succeeded. The workflow export is inactive and `All Premuda Events Stored?` outputs remain disconnected.
-6. **Confirmed (13 November 2026):** `All Premuda Events Stored?` routed the pinned incomplete-batch mock (`allStored=false`, `verifiedCount=1`, `missingCount=1`) to **False (1 item)**. Together with earlier True=1 success, this validates both IF routing outcomes, but not end-to-end failure handling.
-7. **Next single action:** Unpin only the mocked output of `Verify Complete Premuda Batch`. Keep `HTML` pinned with synthetic notices. Do not execute Insert or update snapshot yet; once unpinned, test real all-existing route one node at a time.
-8. The pinned verification mock (until unpinned) omits `lineKey` and `eventKeys`; it was only for the isolated IF test. Separate pinned `HTML` synthetic fixture remains in place.
-9. After unpinning the verification mock, execute the real all-existing path, then test mixed/forced-error/concurrency cases. No snapshot advance, Gmail or WordPress enabled.
-10. After all-existing and false-gate tests, add explicit failure handling and test mixed and forced-failure scenarios.
-11. Do not re-execute the existing Insert node blindly; IDs 10 and 11 are already stored. Gmail, WordPress and snapshot update remain disconnected.
+1. **Two-new-event happy path verified (13 Nov 2026):** Missing TEST notices (10.11 and 11.11) were expanded, inserted (IDs 10 and 11), independently read, and full-batch verified (`allStored=true`, verified=2/2).
+2. **All-existing path verified through batch Code node (13 Nov 2026):** With both events already in `premuda_line_announcements`, `Has Missing Premuda Events?` went False and the connected `Get Stored Premuda Events (Verify)` returned the existing rows (11 total, including IDs 10 and 11). `Verify Complete Premuda Batch` returned `expectedCount=2`, `verifiedCount=2`, `missingCount=0`, `duplicateCount=0`, `allStored=true`. No new inserts were reported.
+3. **Safety gate isolated tests passed:** `All Premuda Events Stored?` returned True with a complete batch and False with a pinned incomplete mock. Mock was subsequently unpinned per user report, and real verification output now appeared.
+4. **Next single-node test:** Execute **only** `All Premuda Events Stored?` following the real zero-missing batch verification. Expect True output = 1 item, False output = 0; leave outputs unconnected and avoid re-running Insert or Update Snapshot.
+5. After confirming, implement and test mixed existing/new batch, forced insert failure and downstream fail-closed handling, then concurrency strategy. Do not advance snapshot until all keys are durably stored and fail-closed paths are proven.
 
 ## Do not forget
 
