@@ -257,3 +257,8 @@ User confirmed completing Step 38: `Is First Snapshot?` TRUE no longer feeds unc
 
 **Next lean milestone:** Check actual TP Line HTML extraction/classification in a read-only shadow run; then enable a small controlled live path through human approval → WordPress, with essential safety gates. Handle non-overlapping executions when enabling the scheduler rather than engineering a lock system now.
 
+## 15. First live-source shadow run exposed old simulated snapshot (13 November 2026)
+
+**Observed user-provided TypeSafe AI1 output:** Live TP Line HTML extraction showed notices for unrelated routes 9604, 9808, 9406 but no 9401/Premuda notice in that observation. The saved `premuda_line_state` previous snapshot was *synthetic*, with fake Premuda 9401 cancellations dated 6–9 Nov. Jev conservatively classified the live-vs-test comparison as `NEEDS_REVIEW` with 0.79 confidence, causing `Stop - Needs Review` to throw; no snapshot update occurred. This is expected: disappearance must not automatically mean resumption.
+
+**User's next action (not yet confirmed):** In n8n Data Tables manually edit the *existing* `premuda_line_state` row for `TPLine-9401`, using the actual live `Compare Snapshots.currentPageText` (exact complete string), `pageHash=7568662`, `lastCheckedAt=2026-11-13T18:27:07.963Z`. This is a one-off replacement of a known fabricated baseline, **not** a verified operational-status claim. Keep `Insert row1`, `Insert Missing Premuda Events`, `Update Snapshot` disabled; keep `HTML` unpinned and Gmail/WordPress disconnected. Rerun manually; if source unchanged expect `comparison=unchanged` and `Has Page Changed?` False. If source changed, inspect. Do not automate baseline reset or remove true historical notices for convenience.
