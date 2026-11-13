@@ -23,9 +23,9 @@
    - Value 1: `{{ $json.missingCount }}`
    - Operation: **is greater than**
    - Value 2: `0`
-3. Execute just this IF node using the existing `Find Missing Premuda Events` result. Expected: **True = 1 batch item**, **False = 0** because `missingCount=2`.
-4. Keep both outputs unconnected for this test; the False branch must eventually lead to final storage verification (not stop on the all-existing case). Do not connect Gmail, WordPress or snapshot advancement.
-5. After validating the IF node, expand `missingEvents` on True into individual items for insert, implement durable full-batch re-query verification, and test zero-missing/mixed/forced-failure paths.
+3. **Confirmed 13 November 2026:** IF True branch produced one item with `missingCount=2`, both TEST `missingEvents` and the original `eventKeys` intact. The False branch has not yet been exercised.
+4. **Next one-node test:** Add a Code node named `Expand Missing Premuda Events` on the IF **True** output. Set `Run Once for All Items` and JavaScript. Split `$input.first().json.missingEvents` into one n8n item per event. Expect exactly 2 items, one for each 10/11 November TEST key, without any database write. Do not connect downstream inserts until output is verified.
+5. The IF False branch must later lead to final storage verification (not end on an all-existing batch). Once expansion passes, implement insert-only-missing and full-batch re-query verification; then test zero-missing/mixed/forced-failure paths. Keep Gmail, WordPress and snapshot advancement disconnected.
 
 ## Do not forget
 
