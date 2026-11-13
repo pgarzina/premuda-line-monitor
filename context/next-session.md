@@ -13,22 +13,15 @@
 - The problematic parallel `If Event Already Exists` branch was **disconnected** to avoid check-after-insert behavior.
 - New `Collect Premuda Events` Code node correctly grouped two new 10.11/11.11 synthetic notices into **one item containing two events**.
 - `Get Stored Premuda Events` (Data Table Get by `operator=TP Line` and `line=9401`, Return All) fetched **9 existing event rows**.
-- **Last checkpoint (13 November 2026):** `Find Missing Premuda Events` successfully returned `eventCount=2`, `missingCount=2`, `existingCount=0`, with both 10.11/11.11 simulated events, their TEST keys, and `isSimulation=true` retained. This was read-only; no insertion took place. Zero-missing and mixed existing/missing tests are still outstanding.
+- **Latest confirmed checkpoint (13 November 2026):** `Verify Complete Premuda Batch` returned `expectedCount=2`, `verifiedCount=2`, `missingCount=0`, `duplicateCount=0`, `allStored=true`, with the 10.11/11.11 TEST event keys, after two inserts (IDs 10 and 11) and independent Data Table re-read. All-existing, mixed, partial-failure and concurrency tests remain outstanding; snapshot not advanced by the new branch.
 
 ## Where to continue — next one-node test
 
-1. The read-only `Find Missing Premuda Events` test for **2 missing** is confirmed PASS. Do not mark the combined test (2/0/mixed) complete yet.
-2. Add an **IF** node named `Has Missing Premuda Events?` immediately after `Find Missing Premuda Events`.
-   - Type: Number.
-   - Value 1: `{{ $json.missingCount }}`
-   - Operation: **is greater than**
-   - Value 2: `0`
-3. **Confirmed 13 November 2026:** IF True branch produced one item with `missingCount=2`, both TEST `missingEvents` and the original `eventKeys` intact. The False branch has not yet been exercised.
-4. **Confirmed 13 November 2026:** `Expand Missing Premuda Events` passed. Output contained 2 individual events dated 10.11 and 11.11, with distinct TEST keys, `approvalStatus=test`, `isSimulation=true` and all expected event fields. No database insert has occurred yet.
-5. **Confirmed 13 November 2026:** `Insert Missing Premuda Events` returned 2 created rows: 10.11 TEST event id `10`, 11.11 TEST event id `11`; both `approvalStatus=test`. This does not yet establish that an independent re-query sees both records. Do not re-run insertion blindly or advance snapshot.
-6. **Confirmed 13 November 2026:** Independent `Get Stored Premuda Events (Verify)` output included TEST notice records for 10.11 and 11.11 with `eventKey`s matching the original batch and IDs `10` and `11`. User pasted four retrieved rows (IDs 8–11); total retrieved count was not explicitly established. This confirms both new records are visible in an independent DB read.
-7. **Next one-node test:** Add a Code node named `Verify Complete Premuda Batch` after `Get Stored Premuda Events (Verify)` (Run Once for All Items). Compare `$('Collect Premuda Events').first().json.eventKeys` against `$input.all()` stored rows. Flag any missing or duplicated expected keys; return `allStored`, `verifiedCount`, `missingCount`, `duplicateCount` and missing/duplicate key lists. Expected for current 2-event test: `allStored=true`, `verifiedCount=2`, `missingCount=0`, `duplicateCount=0`. Do not wire snapshot advancement yet.
-8. Then add an explicit fail-closed verification gate, connect zero-missing IF False path into an independent re-query, and test mixed, zero-missing and forced insert failure. Gmail and WordPress remain disconnected.
+1. **Passed:** `Find Missing Premuda Events` identified two missing TEST notices. `Has Missing Premuda Events?` True branch, `Expand Missing Premuda Events`, `Insert Missing Premuda Events`, independent `Get Stored Premuda Events (Verify)` and `Verify Complete Premuda Batch` all passed for this two-new-events scenario.
+2. **Verified `Verify Complete Premuda Batch` output:** `expectedCount=2`, `verifiedCount=2`, `missingCount=0`, `duplicateCount=0`, `allStored=true` and the two original TEST event keys. No snapshot update in the new path.
+3. **Next single-node test:** Add an IF node `All Premuda Events Stored?` after `Verify Complete Premuda Batch`. Boolean condition `{{ $json.allStored }}` **is true**. Keep both outputs disconnected. Execute with current result and expect True = one item, False = none. Confirm before continuing.
+4. Next, test gate False with simulated incomplete stored rows; ensure False never updates snapshot. Then handle `Has Missing Premuda Events?` False (all-existing) route to fresh re-read/verification, plus mixed and forced-failure scenarios.
+5. Do not re-execute the existing Insert node blindly; IDs 10 and 11 are already stored. Gmail, WordPress and snapshot update remain disconnected.
 
 ## Do not forget
 
