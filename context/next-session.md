@@ -24,9 +24,10 @@
 5. **Latest confirmed (13 Nov 2026):** `All Premuda Events Stored?` IF ran with the `Verify Complete Premuda Batch` output pinned (`allStored=true`) and sent the item to the **True branch**. Logic test passed; full automatic end-to-end verification still pending.
 6. **Confirmed cleanup and failure fixture:** User unpinned both verification nodes and copied saved execution data back into Editor. User removed only TEST event ID 13 from the editable verification output and pinned **12 simulated records** at `Get Stored Premuda Events (Verify)`; real DB still contains 13 records. Synthetic HTML remains pinned.
 7. **Confirmed simulated missing-record verification (13 Nov 2026):** `Verify Complete Premuda Batch` ran on 12 pinned DB-like rows and returned `expectedCount=4`, `verifiedCount=3`, `missingCount=1`, `duplicateCount=0`, `allStored=false`, `missingEventKeys=[TEST-TPLine-9401-13.11.2026-761768b8]`. Actual DB still contains ID 13; this tests logic, not a real DB failure.
-8. **Next single-node action:** Pin this exact `Verify Complete Premuda Batch` output with `allStored=false`, then execute only `All Premuda Events Stored?` safely. Expect False branch = 1, True branch = 0. Do not permit upstream writes or snapshot update. Unpin all simulation data after validation.
-9. **Remaining:** Full non-pinned end-to-end gate verification, partial/failure recovery, concurrent uniqueness, snapshot gating and alerts. Do not declare Milestone 1 complete yet.
-10. **Effort log:** [../TIME_LOG.md](../TIME_LOG.md) has a 10–20 h retrospective estimate (~15 h midpoint), explicitly not measured. Don't add hours without evidence or session confirmation.
+8. **Confirmed False branch (user report):** With `Verify Complete Premuda Batch` result pinned to `allStored=false`, `All Premuda Events Stored?` yielded **False branch (1 item)**. The routing condition passed; this is not a real database write-failure or full workflow snapshot test.
+9. **Next one-node cleanup:** Unpin `Verify Complete Premuda Batch` false result first, without executing anything. Then separately unpin the 12-row simulated `Get Stored Premuda Events (Verify)` output. Keep synthetic HTML fixture pinned for controlled future tests.
+10. **Remaining:** Full non-pinned end-to-end gate verification, partial/failure recovery, concurrent uniqueness, snapshot gating and alerts. Do not declare Milestone 1 complete yet.
+11. **Effort log:** [../TIME_LOG.md](../TIME_LOG.md) has a 10–20 h retrospective estimate (~15 h midpoint), explicitly not measured. Don't add hours without evidence or session confirmation.
 
 ## Do not forget
 
