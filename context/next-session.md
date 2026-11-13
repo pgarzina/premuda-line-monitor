@@ -121,3 +121,17 @@ User confirms completing Step 44: duplicated the old, disconnected `Send message
 User confirmed Step 45: cloned Gmail approval node `Approve Premuda Notice` is configured with Croatian subject `[PREMUDA] TP Line 9401 — odobrenje objave` and message referencing `$json.operator`, `$json.line`, `$json.status`, `$json.announcementText`, `$json.sourceUrl`, `$json.eventKey`. This is user-reported, not independently re-exported. Gmail node is still disconnected.
 
 **Step 46 requested (not yet confirmed):** Add one Code node `Prepare Approval Candidates` in Run Once for All Items mode, branching from `Safe to Update Snapshot?` TRUE (retain existing TRUE → disabled `Update Snapshot`). It validates `allStored === true` and `allowSnapshotUpdate === true`, takes only `$('Find Missing Premuda Events').first().json.missingEvents`, checks keys exist in `verification.eventKeys`, and rejects `isSimulation !== false`, `approvalStatus !== 'pending'`, `status === 'needs_review'` or TEST-prefixed keys; returns each eligible new event as an item, or zero items if no new events. This ensures approval attempts only for verified newly processed live events, not all existing DB rows. Keep new node disconnected from Gmail and do not execute while the code still produces TEST events. Avoid claiming complete duplicate-email protection: interrupted n8n executions/approval send failures need a modest recovery/lease strategy before live sending. Next: plan controlled, explicit live-event mode and test non-simulation gate safely, then connect Gmail approval/status persistence.
+
+## Approval candidate node confirmed; explicit test/live toggle next (13 November 2026)
+
+User reported completing Step 46: added and wired `Prepare Approval Candidates` as a Code node from the TRUE output of `Safe to Update Snapshot?`, leaving the existing TRUE → disabled `Update Snapshot` connection, and has **not connected it to Gmail**. Node not yet verified by export/test. This selector accepts only new `Find Missing Premuda Events.missingEvents` after verified batch, and rejects TEST/uncertain/non-pending events. The workflow is still inactive, `HTML` unpinned, and snapshot writers expected disabled; exact current node states not independently reverified.
+
+**Step 47 requested (not yet confirmed):** In existing `Prepare Premuda Event` JavaScript add `const IS_SIMULATION = true; // Keep true until live launch`, and replace the hardcoded TEST fields in the `newNotices.map(...)` return object with:
+
+```js
+eventKey: `${IS_SIMULATION ? 'TEST-' : ''}${lineKey}-${date}-${hashText(notice)}`,
+approvalStatus: IS_SIMULATION ? 'test' : 'pending',
+isSimulation: IS_SIMULATION
+```
+
+Keep `IS_SIMULATION=true`, Gmail disconnected, and snapshot writes disabled. Purpose is to prepare explicit live mode without activating it; before switching to false, confirm `HTML` genuinely unpinned, live source matches expected structure, persisted test data cannot escape to public actions, and unknown/needs_review status is blocked *at the snapshot guard as well as email candidate selection*. Next Step 48: update existing `Snapshot Update Guard` to require a known actionable status and pending approval, fail closed on uncertain status; no new nodes. Then prepare a safe one-off live notice test with no emails or publishing until correct.
