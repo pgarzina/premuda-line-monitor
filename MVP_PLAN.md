@@ -5,6 +5,23 @@
 **Status:** Prototype under test — not production-ready  
 **Canonical plan:** This file. Use [BACKLOG.md](BACKLOG.md) for additional ideas and [context/next-session.md](context/next-session.md) for the exact next hands-on action. See [TIME_LOG.md](TIME_LOG.md) for retrospective estimated effort and ongoing session tracking.
 
+## Product principle — ship a real MVP, not a fully fledged service
+
+> **Scope guardrail (13 November 2026): DO NOT OVERENGINEER.** Optimize for the first useful outcome: an official TP Line 9401 disruption is detected, reviewed by a human, and shown accurately on **premuda.hr/stanje-linija**. Prefer the smallest working end-to-end solution over additional infrastructure, abstractions, defensive nodes or exhaustive edge-case automation.
+
+**MVP must-have, end to end:** periodic check of the official TP Line page → identify a new relevant 9401 notice → persist it once → send one manual approval request → publish an approved, source-linked update to the status page. Include **basic** failure notification and a stop switch. Unclear, corrected, withdrawn, stale or low-confidence notices go to **manual review**, never an invented or automatic “all clear”. First poll must not silently discard an active notice; simulated data must not be emailed publicly or published.
+
+**MVP implementation rules:**
+- Reuse the existing n8n workflow, Data Tables, Gmail approval and WordPress integration; avoid redesigning working parts.
+- For Milestone 1, finish **one safe end-to-end persistence test**, **one failed-write/retry test**, and prevent overlapping scheduled executions by simple configuration. No elaborate distributed locking, incident platform, failure matrix or generalized framework required for launch.
+- Run a short practical smoke/shadow test before enabling public posting. Keep human approval as the safety net.
+- Before proposing new functionality, ask: **“Will this directly unblock a safe TP Line 9401 → human approval → premuda.hr update?”** If not, put it in **[BACKLOG.md — Later](BACKLOG.md)** and continue toward launch.
+- Safety-critical checks are *not* optional: never publish simulated or unapproved content, never claim service resumed merely because a notice disappeared, and never silently lose an active notice.
+
+**Lean delivery sequence:** (1) finish persistence, (2) connect safe live detection + manual approval + WordPress publication, (3) schedule, monitor briefly, launch. The existing detailed M2–M5 sections below are a **technical reference/backlog**, not a mandate to build every nice-to-have before the MVP.
+
+---
+
 ## 1. Outcome and scope
 
 Deliver a dependable, human-approved status service for **TP Line route 9401 (Olib–Silba–Premuda–Zadar)**. It must detect new relevant official notices, avoid duplicates, request approval, and publish the approved content on **premuda.hr/stanje-linija**, with the source and affected sailing clearly identified.
