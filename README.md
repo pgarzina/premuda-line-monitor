@@ -2,10 +2,11 @@
 
 A small n8n Cloud project to monitor transport disruption notices affecting **Premuda**, starting with TP Line's catamaran **9401** and later Jadrolinija's ferry **401**. The goal is to give residents and visitors timely, source-linked updates on `premuda.hr` and community channels.
 
-> **Current stage (2026-11-06):** Working n8n **prototype** for fetching TP Line status page text, a newer Jev previous-vs-current semantic comparison, baseline snapshot storage and test-only per-notice event insertion. The older Gmail approve/reject branch was tested earlier but is disconnected from the newer branch. **Not production-ready; not scheduled/publishing publicly.**
+> **Current stage (13 November 2026):** Test-only n8n prototype with snapshot and semantic comparison, per-notice event deduplication, multiple-event insertion, and a new batch verification path in progress. Legacy Gmail approval and WordPress draft integration were separately tested but are **not connected** to the new branch. **Not production-ready; no recurring public publishing.**
 
 ## Where to start
 
+- **[MVP_PLAN.md](MVP_PLAN.md)** — canonical MVP scope, five milestones, launch acceptance criteria and exact next test.
 - **[BACKLOG.md](BACKLOG.md)** — MVP blockers and enhancements, with checkboxes.
 - **[context/README.md](context/README.md)** — project history and detailed handoff material, reconstructed from the ChatGPT build conversation.
 - **[context/requirements.md](context/requirements.md)** — user goals, scope and constraints.
@@ -25,16 +26,18 @@ A small n8n Cloud project to monitor transport disruption notices affecting **Pr
 TP Line HTTP GET -> HTML Extract body text (pageText)
   -> Get Previous Snapshot (premuda_line_state)
   -> Compare Snapshots
-     first_snapshot -> Insert baseline
+     first_snapshot -> Insert baseline (startup handling still needs work)
      unchanged      -> stop
      changed        -> Jev: relevant change for Premuda 9401?
         NO_RELEVANT_CHANGE -> Update Snapshot
         RELEVANT_CHANGE    -> Prepare Premuda Event (TEST-only)
-                              -> If Row Does Not Exist -> Insert event
-        NEEDS_REVIEW       -> pending safety handling
+                              -> Collect Premuda Events
+                              -> Get Stored Premuda Events
+                              -> [next: Find Missing Premuda Events]
+        NEEDS_REVIEW       -> not safely handled yet
 ```
 
-The original whole-page hash -> Gmail approval flow was tested earlier, but should remain disconnected during the semantic comparison tests. **Next:** confirm duplicate test-event suppression, then advance snapshots safely on the relevant-change path after durable event handling. See [next session](context/next-session.md).
+The older per-event Insert and Update Snapshot path was tested, including two events, but the newer batch flow must **re-query and verify all expected events** before advancing the snapshot. The original whole-page-hash Gmail approval branch stays disconnected. See [MVP delivery plan](MVP_PLAN.md) and [next session](context/next-session.md).
 
 ## Safety and privacy
 
