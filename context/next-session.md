@@ -4,6 +4,8 @@
 **Overall roadmap:** [../MVP_PLAN.md](../MVP_PLAN.md)  
 **Status:** Test-only workflow. HTML is pinned with simulated notices; original Gmail and WordPress flows must remain disconnected.
 
+> **Scope decision (13 Nov 2026):** Avoid further overengineering. Follow the [MVP product principle](../MVP_PLAN.md): focus on safe TP Line 9401 detection → one human approval → WordPress status update. Move complex incident logic, extensive testing/monitoring and new channels to [Later](../BACKLOG.md). Finish M1 with a concise end-to-end persistence check, one practical failure/retry check and simple no-overlap handling. Do not disable essential test/publication/uncertainty safeguards.
+
 ## Latest confirmed results
 
 - Previous snapshot lookup and comparison work: unchanged text skips Jev; unrelated changes are `NO_RELEVANT_CHANGE`; new 9401 cancellation is `RELEVANT_CHANGE`.
