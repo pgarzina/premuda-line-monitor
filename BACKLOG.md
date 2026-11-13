@@ -1,9 +1,11 @@
 # Premuda Line Monitor — MVP & Improvement Backlog
 
 **Project:** Stanje linija / Premuda Line Monitor  
-**Last updated:** 6 November 2026  
+**Last updated:** 13 November 2026  
 **Owner/operating context:** Društvo Premujana, premuda.hr  
 **Purpose:** Monitor relevant sailing disruptions for Premuda, request approval, and eventually publish trustworthy announcements to the community.
+
+> **Planning note (13 Nov 2026):** The current ordered MVP milestones, release gates, and precise next test live in **[MVP_PLAN.md](MVP_PLAN.md)**. This backlog retains implementation details and post-MVP ideas; some earlier sections describe historical/legacy approaches, not the live test-branch architecture.
 
 ## Agreed MVP design
 
@@ -15,7 +17,9 @@
 - **Safety:** No unattended publication in MVP. Approve/reject by email, preserve official source and original wording.
 - **Distribution goal:** premuda.hr status page, Facebook, Instagram, Viber Community; investigate feasibility and commercial limitations of Viber automation.
 
-## Already working (prototype)\n\n**Newer test-only branch verified 6 Nov 2026:** `premuda_line_state` first snapshot insert / unchanged / changed, second Jev relevant-vs-irrelevant comparison, snapshot update after irrelevant change, `Prepare Premuda Event` TEST-key generation, and one test-only announcements insertion. The older nodes below document separately tested legacy functionality, not an integrated production workflow.
+## Already working (prototype)
+
+**Newer test-only branch verified starting 6 Nov 2026:** `premuda_line_state` first snapshot insert / unchanged / changed, second Jev relevant-vs-irrelevant comparison, snapshot update after irrelevant change, `Prepare Premuda Event` TEST-key generation, and one test-only announcements insertion. The older nodes below document separately tested legacy functionality, not an integrated production workflow.
 
 - [x] HTTP Request retrieves TP Line HTML.
 - [x] HTML node extracts page body text.
@@ -103,11 +107,15 @@ This is a **partly implemented prototype**: snapshot lookup, initial insert, unc
 5. **Publishing sensitivity:** a disruption announcement can affect people's travel plans; require evidence, freshness, affected sailing and source attribution.
 6. **Approval vs publication:** an approved row does not mean a public post was successfully published; track these statuses separately.
 
-## Next session (suggested)
+## Next session (13 November 2026)
 
-1. Make the `Generate eventKey` logic avoid duplicates caused by unrelated webpage changes, **without abandoning whole-body extraction**.
-2. Test with **9401 cancelled**, then **9401 + 9604 cancelled**, ensuring the second state does not create a duplicate 9401 approval request.
-3. Extend the status mapping beyond `cancelled` and add tests for ambiguous/resumption cases.
+- [x] `If Row Does Not Exist` blocked a repeat of the same 07.11 `TEST-` event key.
+- [x] Two new 08.11 and 09.11 notices were inserted, and the following identical snapshot run produced `unchanged`.
+- [x] New `Collect Premuda Events` produced one batch from two 10.11/11.11 notices.
+- [x] `Get Stored Premuda Events` read 9 existing records.
+- [ ] **Current:** Execute `Find Missing Premuda Events` and confirm `missingCount`/`existingCount`.
+- [ ] Insert only missing, re-query to verify all expected keys, and advance snapshot only after full success.
+- [ ] Then move to safety, approvals, WordPress and operations per [MVP_PLAN.md](MVP_PLAN.md).
 
 ---
 
