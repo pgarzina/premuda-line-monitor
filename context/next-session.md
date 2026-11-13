@@ -183,3 +183,15 @@ User confirms Step 51: disabled the `Save Approval Decision` Data Table update n
 User confirmed deleting the unused legacy `Send message and wait for response` Gmail node after it was found to share the cloned Gmail node's webhookId. The old WordPress nodes remain disconnected. Both new `Approve Premuda Notice` and `Save Approval Decision` are expected disabled, `IS_SIMULATION=true`, main workflow inactive. This is user-reported, not a new export verification.
 
 **Step 53 (requested, not yet done):** Controlled **Gmail-only test** with no database writes: keep `Save Approval Decision` disabled. Temporarily detach `Prepare Approval Candidates` → `Approve Premuda Notice` and `Manual Trigger` → `HTTP Request`; temporarily connect `Manual Trigger` → `Approve Premuda Notice`. Temporarily set Gmail subject `[TEST] Premuda — provjera odobravanja`, body `Ovo je isključivo test odobravanja. Neće se objaviti nikakva obavijest. Klikni Odbij za provjeru odgovora.`; enable only this Gmail node, save, manually execute **once**, click Reject/Odbij in received email. Collect approval output (especially `$json.data.approved`) to verify resume response. Do NOT enable `Save Approval Decision`, run the production graph, send public posts, or repeat the test. After inspecting the output, **restore the temporary wiring and original Croatian dynamic subject/message**, disable Gmail again, and then test the linked eventKey decision mapping in a controlled next step. This is a temporary isolated test; do not leave the manual trigger wired to Gmail for later operational use. Keep lean MVP scope.
+
+## Step 53 Gmail Reject callback verified; restore temp wiring (13 Nov 2026)
+
+User executed the isolated Gmail send-and-wait test and provided the node output:
+
+```json
+{"data":{"approved":false,"respondedAt":"2026-11-13T19:07:48.231Z"}}
+```
+
+This **confirms rejection response/resumption**, not event-to-row matching or database update. `Save Approval Decision` was intended disabled; the isolated test was disconnected from WordPress. We have NOT tested approval callback mapped to an actual `Prepare Approval Candidates` item yet.
+
+**Step 54 next (not yet confirmed):** Restore the temporary wiring from Step 53: remove `Manual Trigger` → `Approve Premuda Notice`; reconnect `Manual Trigger` → `HTTP Request`; reconnect `Prepare Approval Candidates` → `Approve Premuda Notice`. Restore configured dynamic `[PREMUDA] TP Line 9401 — odobrenje objave` subject and Croatian event-specific body. Disable Gmail again and keep `Save Approval Decision` disabled, `IS_SIMULATION=true`, `Update Snapshot` disabled, workflow inactive and WordPress disconnected. Save but do not execute. Then safely test whether the Gmail response maintains paired-item ancestry for `$('Prepare Approval Candidates').item.json.eventKey` before enabling any database update. Avoid building more infrastructure; still need minimal pending-approval retry semantics before live launch.
