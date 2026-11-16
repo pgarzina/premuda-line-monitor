@@ -2,7 +2,7 @@
 
 > **Purpose:** a browser-friendly map of how the n8n workflow turns official TP Line 9401 notices into human-approved updates on premuda.hr.
 >
-> **Reference:** `Premuda - Line Status Monitor (3).json` (39 nodes, 31 reachable from the triggers), uploaded on 16 November 2026, plus later changes confirmed in the chat. This is **not a live n8n diagram**. It will need updating when the workflow changes.
+> **Reference:** `Premuda - Line Status Monitor (1)(1).json`, latest user upload on 16 November 2026. **31 nodes total**, including two sticky notes and a disconnected, disabled Schedule Trigger. This is an export, not a live n8n view.
 
 ## 1. The whole idea in one picture
 
@@ -33,7 +33,7 @@ flowchart LR
 
 **Core idea:** the snapshot table answers *“Did the source change?”*; the announcements table answers *“Have we handled this specific notice?”*. Neither alone tells us that a ferry is currently sailing.
 
-**Important:** the `NO_RELEVANT_CHANGE → Update Snapshot` link is an intended fix that had **not been confirmed** in the last export. The sketch above illustrates the **target MVP behavior**.
+**Important:** `NO_RELEVANT_CHANGE → Update Snapshot` is now wired in the export, but the snapshot writer remains disabled. The high-level sketch illustrates **intended behavior after enabling the relevant nodes**, not an already-live monitor.
 
 ## 2. The two Data Tables
 
@@ -72,19 +72,18 @@ flowchart TB
 
 ## 3. How the current n8n nodes connect
 
-This is the structure **of the uploaded export**, omitting the eight disconnected legacy nodes. Later editor changes may make it shorter.
+This is the **actual connected logic in the latest export**. The Schedule Trigger is currently **disabled and disconnected** (the manual trigger is connected).
 
 ```mermaid
 flowchart TD
-    T["Manual Trigger / Schedule Trigger"] --> HTTP["HTTP Request"] --> HTML["HTML"]
+    T["Manual Trigger"] --> HTTP["HTTP Request"] --> HTML["HTML"]
+    SCHEDULE["Schedule Trigger (disabled/disconnected)"]
     HTML --> GPS["Get Previous Snapshot"] --> CMP["Compare Snapshots"]
-    CMP --> FIRST{"Is First Snapshot?"}
-    FIRST -->|Yes| FS["First Snapshot Requires Review"]
-    FIRST -->|No| CHANGED{"Has Page Changed?"}
+    CMP --> CHANGED{"Has Page Changed?"}
     CHANGED -->|No| END["Done"]
     CHANGED -->|Yes| AI{"TypeSafe AI1 / Jev"}
     AI -->|"NEEDS_REVIEW"| REVIEW["Stop - Needs Review"]
-    AI -->|"NO_RELEVANT_CHANGE"| PENDING["No connection in export"]
+    AI -->|"NO_RELEVANT_CHANGE"| SNAPWRITE["Update Snapshot (disabled)"]
     AI -->|"RELEVANT_CHANGE"| PREP["Prepare Premuda Event"]
     PREP --> COLLECT["Collect Premuda Events"] --> STORED["Get Stored Premuda Events"]
     STORED --> FIND["Find Missing Premuda Events"] --> MISSING{"Has Missing Premuda Events?"}
@@ -104,7 +103,7 @@ flowchart TD
     classDef stop fill:#fff0ef,stroke:#ab4141;
     class STORED,FIND,INSERT,VERIFYGET,SAVE storage;
     class GPS,SNAPWRITE snapshot;
-    class FS,REVIEW,PENDING,FAIL stop;
+    class REVIEW,FAIL stop;
 ```
 
 **Reading the long middle section:** the nodes from `Collect Premuda Events` to `Verify Complete Premuda Batch` support **multiple new notices in one website update** (e.g. both 13 and 14 November) while avoiding duplicate rows.
@@ -118,16 +117,20 @@ flowchart TD
 | Only route **9608** changes | Jev says `NO_RELEVANT_CHANGE`; checkpoint new page (connection pending in export); no Gmail email |
 | Cancellation **disappears** without a clear restoration notice | `NEEDS_REVIEW`; do **not** infer that service is restored |
 
-## 5. What is verified, planned, or still missing
+## 5. Latest export status and what is still open
 
-- **Confirmed from current editor:** `Build WordPress Content` runs **Once for Each Item**. `Update a page` is **disabled**, and its Content field is in Expression mode (`{{ $json.content }}`).
-- **From the last export:** workflow was **inactive**, Schedule Trigger was set to **every 30 minutes** in `Europe/Zagreb`; `Insert Missing Premuda Events`, `Update Snapshot`, `Approve Premuda Notice`, and `Save Approval Decision` were disabled; `Prepare Premuda Event` still included `IS_SIMULATION = true`.
-- **Discussed but not yet confirmed in a new export:** delete disconnected legacy nodes, manually seed the snapshot and remove the first-snapshot gate, restrict HTML extraction to `section.content`, remove test/simulation logic, connect Jev's `NO_RELEVANT_CHANGE` to `Update Snapshot`.
-- **Needs a controlled end-to-end check:** Gmail response must update the **correct** announcement and pass its data into the WordPress approval gate. A failed Gmail send after storage must not permanently strand a pending notice.
-- **Scope of current automatic publishing:** `Prepare Premuda Event` and downstream guards mainly support **confirmed interruptions**. A disappeared cancellation, delay, resumption or modified notice needs manual handling or a carefully added rule. The HTML builder currently **replaces page content with one approved notice**, so multiple simultaneous active notices need attention before public launch.
+- **Confirmed in latest export:** The previous eight legacy nodes and first-snapshot branch are gone. The HTML selector is `section.content`; test/simulation flags and TEST- event keys are gone. No pinned data. `NO_RELEVANT_CHANGE → Update Snapshot` is connected.
+- **Workflow inactive:** manual trigger is wired, but the separate 30-minute Schedule Trigger is **disabled and disconnected**. Its exported interval array also contains an extra blank entry; remove that before later activation.
+- **Four important switches:** `Insert Missing Premuda Events` is **enabled**; `Update Snapshot`, `Approve Premuda Notice`, `Save Approval Decision`, and `Update a page` are **disabled**. **Do not run the changed-notice branch in this state**: the insert may persist a pending notice with no email, making later deduplication skip it.
+- **Review `Compare Snapshots`:** It still requires `STANJE LINIJA` inside extracted `section.content`; this may fail if the heading lives outside the section. Keep the non-empty extraction and missing-baseline guards, but remove the heading assumption if the section doesn't contain it. Its `first_snapshot` case is now unreachable after the missing-baseline throw.
+- **Limited status coverage:** `Prepare Premuda Event` recognizes explicit interruptions; other relevant notices become `needs_review`, and `Snapshot Update Guard` doesn't permit them onward. The approval branch and email-key association have not been tested end-to-end.
+- **Potential notification loss:** `Safe to Update Snapshot?` sends the validated batch to snapshot update and approval candidates in parallel; if email fails, a stored pending notice is not retried by the `missingEvents`-only selector. For a supervised pilot, manual recovery and monitoring are required; unattended launch needs a minimal reliable retry plan.
+- **WordPress remains disabled:** `Build WordPress Content` is correctly in Run Once for Each Item; `Update a page` uses `={{ $json.content }}` in the export. However, the builder replaces the entire target page with **one** notice; resolve simultaneous active notices or deliberately restrict scope before publishing publicly.
 
-**Goal for MVP:** one correct official interruption → one persisted unique notice → one human approval → one safe WordPress update. Keep public posting off until that complete path is verified.
+**Next practical action:** Make the two small safety changes (extraction guard and prevent premature DB insertion), then perform one supervised approval-to-WordPress test with the publishing node still disabled until the correct updated event is verified.
+
+**MVP objective:** one accurate official interruption → stored once → reviewed by human → approved event correctly updates the intended page. No extra monitoring infrastructure until this is proven.
 
 ---
 
-*This document is deliberately visual and beginner-friendly, rather than a complete n8n specification. Update it when the current workflow JSON changes.*
+*This document is a visual reference derived from the latest export, not a guarantee of current live n8n configuration.*
