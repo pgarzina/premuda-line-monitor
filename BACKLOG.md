@@ -102,6 +102,7 @@ See [MVP_PLAN.md — Product principle](MVP_PLAN.md) for the scope decision. If 
 - [ ] Explore TP Line's timetable JSON/GTFS data for scheduled departure context (not as proof of live operating status).
 - [ ] Optional subscription/notification channels (email, push, etc.) for people who want alerts.
 - [ ] Historical disruption dashboard, reliability metrics, and anonymous monitoring of which source/line produces the most changes.
+- [ ] How to make sure we did not post the wrong announcement? compare screenshots between IG,FB,website and TP line page?
 
 ## Deduplication experiment — Jev semantic comparison (prototype working, incomplete)
 
