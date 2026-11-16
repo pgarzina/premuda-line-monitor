@@ -1,5 +1,6 @@
 # Premuda Line Monitor (Stanje linija)
 
+> 🗺️ [**Visual workflow guide — diagrams, data tables, and node-by-node flow**](docs/FLOW_GUIDE.md) — open directly on GitHub; diagrams render in the browser.\n
 A small n8n Cloud project to monitor transport disruption notices affecting **Premuda**, starting with TP Line's catamaran **9401** and later Jadrolinija's ferry **401**. The goal is to give residents and visitors timely, source-linked updates on `premuda.hr` and community channels.
 
 > **Current stage (13 November 2026):** Test-only n8n prototype with snapshot and semantic comparison, per-notice event deduplication, multiple-event insertion, and a new batch verification path in progress. Legacy Gmail approval and WordPress draft integration were separately tested but are **not connected** to the new branch. **Not production-ready; no recurring public publishing.**
