@@ -1,5 +1,8 @@
 # Decisions / ADRs
 
+> **Current decisions (17 November 2026):** ADR-010–013 below supersede outdated prototype statements in ADR-001–009 about the current selector, prefilter, disconnected Gmail/WordPress integration and whole-page event hashing. Earlier ADRs remain as historical rationale. See [workflow.md](workflow.md) and [next-session.md](next-session.md) for the deployed export audit.
+
+
 ## ADR-001 — Full-body extraction accepted for v1
 The user explicitly preferred robustness and simplicity over selectors such as `#slinija-items > h3.mt-1`. Feed readable `body` text to Jev. Revisit splitting when monitoring shows misclassification or duplicate issues.
 
@@ -32,3 +35,19 @@ Project is intended to become public once mature. Publish a **sanitized** n8n wo
 - Browser automation: unnecessary when notices arrive in server HTML.
 - Heuristic date splitting: tested idea, explicitly deferred by user.
 - Viber automation: Community has potential integrations but bot/commercial availability must be checked; manual ready-to-copy message acceptable initially.
+
+## ADR-010 — Supervised draft-only scheduled pilot (17 Nov 2026)
+
+The user wants a small working MVP, no enterprise monitoring platform, and combined practical steps. A 30-minute Schedule Trigger is wired to the official TP Line fetch, and the user observed one scheduled unchanged-page execution. Keep WordPress page **1569** in Draft until a genuine real 9401 notice passes the full Gmail approval and new content builder. Export `active:false` conflicts with the observed scheduled execution; confirm current status in n8n UI. Schedule rule still has an unwanted trailing empty interval object.
+
+## ADR-011 — Full WordPress replacement from one matched approved source notice (17 Nov 2026)
+
+**Chosen over both append-to-existing-WordPress and historical-Data-Table aggregation.** `Build WordPress Content` uses the original captured `Compare Snapshots.currentPageText` plus the approved announcement row and renders **one complete WordPress page**. It requires exactly one relevant Premuda/9401 line, exact normalized matching text, confirmed interruption wording, a dated key, source, operator/route and explicit approval. Multiple notices or mismatch **fail closed** for manual review. The page is not a full TP Line mirror nor a live operational truth; it contains a dated manually approved notice and official source link. No re-fetch after Gmail waits; reviewer must verify freshness.
+
+## ADR-012 — Manual approval failure recovery during supervised pilot (17 Nov 2026)
+
+No new queue, retries or separate Error Trigger workflow now. The database stores `pending` before Gmail; `Safe to Update Snapshot?` also checkpoints the source in parallel. If Gmail fails, a normal rerun will **not** resend because `Prepare Approval Candidates` selects only missing new event rows. Inspect failed n8n executions and the exact pending row, confirm notice is still current, re-feed that same event through an isolated approval path, and restore original connections. This is a **manual recovery procedure**, not reliable unattended delivery. Reconsider automatic error notifications only before an unattended/public launch.
+
+## ADR-013 — Conservative source change semantics (17 Nov 2026)
+
+The current implementation extracts `section.content`, compares full snapshots via Jev, and deduplicates per-newline Premuda notice text. It only supports clearly worded interruptions (`plovidba u prekidu|ne plovi|otkazan`). Corrections/removal without explicit resumption, unexpected page structure, mixed or multiline notices and missing dates should not trigger unsupported public status updates. No “all clear” inference from a disappeared announcement. The code still contains an unreachable `first_snapshot` branch; baseline startup must be handled consciously.
