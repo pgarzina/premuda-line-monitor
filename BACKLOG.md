@@ -1,7 +1,7 @@
 # Premuda Line Monitor — MVP & Improvement Backlog
 
 **Project:** Stanje linija / Premuda Line Monitor  
-**Last updated:** 13 November 2026  
+**Last updated:** 17 November 2026  
 **Owner/operating context:** Društvo Premujana, premuda.hr  
 **Purpose:** Monitor relevant sailing disruptions for Premuda, request approval, and eventually publish trustworthy announcements to the community.
 
