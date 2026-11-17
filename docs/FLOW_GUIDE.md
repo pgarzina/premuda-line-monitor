@@ -1,136 +1,88 @@
 # Premuda Line Monitor — visual workflow guide
 
-> **Purpose:** a browser-friendly map of how the n8n workflow turns official TP Line 9401 notices into human-approved updates on premuda.hr.
->
-> **Reference:** `Premuda - Line Status Monitor (1)(1).json`, latest user upload on 16 November 2026. **31 nodes total**, including two sticky notes and a disconnected, disabled Schedule Trigger. This is an export, not a live n8n view.
+> **Reference:** latest user-provided n8n export, `Premuda - Line Status Monitor(2).json` (17 Nov 2026). **30 total nodes**: 29 operational nodes and one sticky note. It contains **no pinned data** and **no disabled nodes**. It shows both manual and scheduled triggers connected to `HTTP Request`. This is a **static export**, not a read of live n8n status.
 
-## 1. The whole idea in one picture
-
-```mermaid
-flowchart LR
-    A["1. Fetch official TP Line notices"] --> B["2. Compare with last saved snapshot"]
-    B --> C{"Any website change?"}
-    C -->|No| Z["Stop — nothing changed"]
-    C -->|Yes| D{"Jev: relevant change for 9401?"}
-    D -->|Unrelated| F["Save new snapshot, no announcement"]
-    D -->|Unclear| R["Stop for manual review"]
-    D -->|Relevant| E["3. Extract new notices and deduplicate"]
-    E --> H[("premuda_line_announcements")]
-    H --> I["4. Gmail human approval"]
-    I --> J{"Approved?"}
-    J -->|No| K["Record rejection, do not publish"]
-    J -->|Yes| L["5. Render safe HTML and update WordPress"]
-    B -. "reads" .-> S[("premuda_line_state")]
-    F -. "writes" .-> S
-    E -. "after safe processing" .-> S
-    classDef snapshot fill:#ddf1ff,stroke:#16639e,color:#173957;
-    classDef announcements fill:#e8e7fe,stroke:#5546aa,color:#363066;
-    classDef stop fill:#fff0ef,stroke:#ab4141,color:#713333;
-    class S snapshot;
-    class H announcements;
-    class R,K,Z stop;
-```
-
-**Core idea:** the snapshot table answers *“Did the source change?”*; the announcements table answers *“Have we handled this specific notice?”*. Neither alone tells us that a ferry is currently sailing.
-
-**Important:** `NO_RELEVANT_CHANGE → Update Snapshot` is now wired in the export, but the snapshot writer remains disabled. The high-level sketch illustrates **intended behavior after enabling the relevant nodes**, not an already-live monitor.
-
-## 2. The two Data Tables
-
-```mermaid
-flowchart TB
-    WEB["TP Line official status page"] --> EX["HTML → pageText"]
-    EX --> COMP["Compare Snapshots"]
-    STATE[("premuda_line_state")] -->|"read previous pageText"| COMP
-    COMP -->|"changed text"| JEV["TypeSafe AI1 / Jev"]
-    JEV -->|"new or modified 9401 notice"| PREP["Prepare Premuda Event"]
-    PREP --> DEDUP["Find Missing Premuda Events"]
-    EVENTS[("premuda_line_announcements")] -->|"read stored eventKeys"| DEDUP
-    DEDUP -->|"new event only"| INS["Insert Missing Premuda Events"]
-    INS -->|"write event row"| EVENTS
-    JEV -->|"unrelated change (planned)"| UP["Update Snapshot"]
-    INS -->|"after successful batch validation"| UP
-    UP -->|"write pageText / hash"| STATE
-    EVENTS -->|"event selected for approval"| MAIL["Approve Premuda Notice"]
-    MAIL --> DECISION["Save Approval Decision"]
-    DECISION -->|"approvalStatus update"| EVENTS
-    DECISION -->|"approved event only"| WP["Build WordPress Content → Update a page"]
-    classDef snapshot fill:#ddf1ff,stroke:#16639e,color:#173957;
-    classDef announcements fill:#e8e7fe,stroke:#5546aa,color:#363066;
-    class STATE snapshot;
-    class EVENTS announcements;
-```
-
-| | `premuda_line_state` | `premuda_line_announcements` |
-|---|---|---|
-| **Stores** | The **last saved webpage snapshot** | A **record for each detected announcement** |
-| **Typical number of rows** | One row for `TPLine-9401` | Many rows over time |
-| **Important fields** | `lineKey`, `pageText`, `pageHash`, `lastCheckedAt` | `eventKey`, `operator`, `line`, `status`, `announcementText`, `approvalStatus`, `sourceUrl`, `detectedAt` |
-| **Read by** | `Get Previous Snapshot` | `Get Stored Premuda Events`, `Get Stored Premuda Events (Verify)` |
-| **Written by** | `Update Snapshot` | `Insert Missing Premuda Events`, `Save Approval Decision` |
-| **Why** | Avoid repeatedly processing an unchanged page | Avoid duplicate notices and track approvals/rejections |
-
-## 3. How the current n8n nodes connect
-
-This is the **actual connected logic in the latest export**. The Schedule Trigger is currently **disabled and disconnected** (the manual trigger is connected).
+## 1. Whole workflow
 
 ```mermaid
 flowchart TD
-    T["Manual Trigger"] --> HTTP["HTTP Request"] --> HTML["HTML"]
-    SCHEDULE["Schedule Trigger (disabled/disconnected)"]
-    HTML --> GPS["Get Previous Snapshot"] --> CMP["Compare Snapshots"]
-    CMP --> CHANGED{"Has Page Changed?"}
-    CHANGED -->|No| END["Done"]
-    CHANGED -->|Yes| AI{"TypeSafe AI1 / Jev"}
-    AI -->|"NEEDS_REVIEW"| REVIEW["Stop - Needs Review"]
-    AI -->|"NO_RELEVANT_CHANGE"| SNAPWRITE["Update Snapshot (disabled)"]
-    AI -->|"RELEVANT_CHANGE"| PREP["Prepare Premuda Event"]
-    PREP --> COLLECT["Collect Premuda Events"] --> STORED["Get Stored Premuda Events"]
-    STORED --> FIND["Find Missing Premuda Events"] --> MISSING{"Has Missing Premuda Events?"}
-    MISSING -->|Yes| EXPAND["Expand Missing Premuda Events"] --> INSERT["Insert Missing Premuda Events"]
-    MISSING -->|No| VERIFYGET["Get Stored Premuda Events (Verify)"]
-    INSERT --> VERIFYGET
-    VERIFYGET --> VERIFY["Verify Complete Premuda Batch"] --> ALL{"All Premuda Events Stored?"}
-    ALL -->|No| FAIL["Stop - Incomplete Batch"]
-    ALL -->|Yes| GUARD["Snapshot Update Guard"] --> SAFE{"Safe to Update Snapshot?"}
-    SAFE -->|Yes| SNAPWRITE["Update Snapshot"]
-    SAFE -->|Yes| CAND["Prepare Approval Candidates"] --> GMAIL["Approve Premuda Notice"]
-    GMAIL --> SAVE["Save Approval Decision"] --> APPROVED{"Approved for WordPress?"}
-    APPROVED -->|No| REJECT["Done — not published"]
-    APPROVED -->|Yes| BUILD["Build WordPress Content"] --> WP["Update a page"]
-    classDef storage fill:#e8e7fe,stroke:#5546aa;
-    classDef snapshot fill:#ddf1ff,stroke:#16639e;
-    classDef stop fill:#fff0ef,stroke:#ab4141;
-    class STORED,FIND,INSERT,VERIFYGET,SAVE storage;
-    class GPS,SNAPWRITE snapshot;
-    class REVIEW,FAIL stop;
+  M["Manual Trigger"] --> HTTP["HTTP Request: TP Line"]
+  S["Schedule Trigger: 30 min + extra empty interval in export"] --> HTTP
+  HTTP --> HTML["HTML: section.content"] --> PREV["Get Previous Snapshot"] --> COMP["Compare Snapshots"]
+  COMP --> CHANGED{"Has Page Changed?"}
+  CHANGED -->|False| STOP["No change: stop"]
+  CHANGED -->|True| AI{"TypeSafe AI1 / Jev"}
+  AI -->|NO_RELEVANT_CHANGE| UP["Update Snapshot"]
+  AI -->|NEEDS_REVIEW| REVIEW["Stop - Needs Review: error"]
+  AI -->|RELEVANT_CHANGE| PREP["Prepare Premuda Event"]
+  PREP --> COLLECT["Collect Premuda Events"]
+  COLLECT --> STORED["Get Stored Premuda Events"]
+  STORED --> MISSING["Find Missing Premuda Events"]
+  MISSING --> HAS{"Has Missing Premuda Events?"}
+  HAS -->|True| EXPAND["Expand Missing Premuda Events"]
+  EXPAND --> INS["Insert Missing Premuda Events"]
+  INS --> REGET["Get Stored Premuda Events (Verify)"]
+  HAS -->|False| REGET
+  REGET --> VERIFY["Verify Complete Premuda Batch"]
+  VERIFY --> ALL{"All Premuda Events Stored?"}
+  ALL -->|False| FAIL["Stop - Incomplete Batch: error"]
+  ALL -->|True| GUARD["Snapshot Update Guard"]
+  GUARD --> SAFE{"Safe to Update Snapshot?"}
+  SAFE -->|False| HALT["Stop without explicit error"]
+  SAFE -->|True| UP
+  SAFE -->|True| CAND["Prepare Approval Candidates"]
+  CAND --> GMAIL["Approve Premuda Notice: Gmail Send and Wait"]
+  GMAIL --> SAVE["Save Approval Decision"]
+  SAVE --> APPROVED{"Approved for WordPress?"}
+  APPROVED -->|False| DONE["Not approved: stop"]
+  APPROVED -->|True| BUILD["Build WordPress Content: one matched scraped notice"]
+  BUILD --> WP["Update a page: WP page 1569"]
 ```
 
-**Reading the long middle section:** the nodes from `Collect Premuda Events` to `Verify Complete Premuda Batch` support **multiple new notices in one website update** (e.g. both 13 and 14 November) while avoiding duplicate rows.
+**The two snapshot branches:** `NO_RELEVANT_CHANGE` updates the last-observed source text without creating an event. `RELEVANT_CHANGE` persists/validates events, then fans out from `Safe to Update Snapshot?` to both `Update Snapshot` **and** Gmail approval selection. That fan-out is **not transactionally atomic**: if Gmail fails, the snapshot may already have advanced.
 
-## 4. Four concrete examples
+## 2. Data ownership
 
-| What happens on TP Line's page? | Expected behavior |
-|---|---|
-| New cancellation for **13.11.2026** | New event → save once → Gmail approval → publish only if approved |
-| **14.11.2026** added while 13.11 stays | New event for 14.11; do not re-send the unchanged 13.11 notice |
-| Only route **9608** changes | Jev says `NO_RELEVANT_CHANGE`; checkpoint new page (connection pending in export); no Gmail email |
-| Cancellation **disappears** without a clear restoration notice | `NEEDS_REVIEW`; do **not** infer that service is restored |
+| Table | What it stores | Important fields |
+|---|---|---|
+| `premuda_line_state` | Last observed TP Line page snapshot for `TPLine-9401` | `lineKey`, `pageText`, `pageHash`, `lastCheckedAt` |
+| `premuda_line_announcements` | Deduplicated notice history and human approval state | `eventKey`, `operator`, `line`, `status`, `announcementText`, `sourceUrl`, `approvalStatus`, `detectedAt` |
 
-## 5. Latest export status and what is still open
+The WordPress builder **does not re-read either historical announcements or existing WordPress HTML**. It reads the approved Data Table row from `Save Approval Decision` and the captured `Compare Snapshots.currentPageText` in the **same execution**, checks that exactly one Premuda notice matches, and generates a **complete replacement page** with official source and scrape timestamp.
 
-- **Confirmed in latest export:** The previous eight legacy nodes and first-snapshot branch are gone. The HTML selector is `section.content`; test/simulation flags and TEST- event keys are gone. No pinned data. `NO_RELEVANT_CHANGE → Update Snapshot` is connected.
-- **Workflow inactive:** manual trigger is wired, but the separate 30-minute Schedule Trigger is **disabled and disconnected**. Its exported interval array also contains an extra blank entry; remove that before later activation.
-- **Four important switches:** `Insert Missing Premuda Events` is **enabled**; `Update Snapshot`, `Approve Premuda Notice`, `Save Approval Decision`, and `Update a page` are **disabled**. **Do not run the changed-notice branch in this state**: the insert may persist a pending notice with no email, making later deduplication skip it.
-- **Review `Compare Snapshots`:** It still requires `STANJE LINIJA` inside extracted `section.content`; this may fail if the heading lives outside the section. Keep the non-empty extraction and missing-baseline guards, but remove the heading assumption if the section doesn't contain it. Its `first_snapshot` case is now unreachable after the missing-baseline throw.
-- **Limited status coverage:** `Prepare Premuda Event` recognizes explicit interruptions; other relevant notices become `needs_review`, and `Snapshot Update Guard` doesn't permit them onward. The approval branch and email-key association have not been tested end-to-end.
-- **Potential notification loss:** `Safe to Update Snapshot?` sends the validated batch to snapshot update and approval candidates in parallel; if email fails, a stored pending notice is not retried by the `missingEvents`-only selector. For a supervised pilot, manual recovery and monitoring are required; unattended launch needs a minimal reliable retry plan.
-- **WordPress remains disabled:** `Build WordPress Content` is correctly in Run Once for Each Item; `Update a page` uses `={{ $json.content }}` in the export. However, the builder replaces the entire target page with **one** notice; resolve simultaneous active notices or deliberately restrict scope before publishing publicly.
+## 3. Main safety checks as exported
 
-**Next practical action:** Make the two small safety changes (extraction guard and prevent premature DB insertion), then perform one supervised approval-to-WordPress test with the publishing node still disabled until the correct updated event is verified.
+- `Compare Snapshots` requires a nonempty current extraction and an existing, nonempty baseline. Its leftover `first_snapshot` branch is **unreachable** because a missing baseline throws.
+- `Prepare Premuda Event` extracts newline-delimited lines containing `9401` or `Premuda`, compares new lines with previous notices, and throws for zero new lines or non-interruption wording. **Multiline notices, withdrawals, corrections, delays and resumptions remain limited/manual-review cases.**
+- `Find Missing Premuda Events` avoids duplicate event keys, `Insert Missing Premuda Events` stores only new ones, and `Verify Complete Premuda Batch` re-reads all expected event keys before snapshot update.
+- `Prepare Approval Candidates` sends only **missing/new** event rows; already stored `pending` rows will not be emailed again by a normal rerun.
+- `Save Approval Decision` matches **both** `eventKey` and `approvalStatus=pending`, and maps Gmail decision to `approved`, `rejected`, or `needs_review`. Isolated one-event test showed correct row association and full updated-row output.
+- `Approved for WordPress?` accepts only exact `approved`. `Build WordPress Content` checks canonical eventKey with a **dated** notice hash, TP Line/9401/interrupted status, exact source URL, no obvious TEST content, `comparison=changed`, one scraped Premuda line, exact normalized match, interruption wording, and valid `checkedAt`. It outputs `content` and `sourceCheckedAt`.
+- The builder returns a **single complete HTML page** per approved event, not an append or a live status check. If a second notice coexists, it fails closed at the builder **after** it may already have been stored/approved.
+- `Update a page` uses expression `={{ $json.content }}` for WP page ID `1569`. **Node is enabled in this export.** Page was verified as Draft by user in a separate WordPress write test; JSON doesn't prove its current publication status.
 
-**MVP objective:** one accurate official interruption → stored once → reviewed by human → approved event correctly updates the intended page. No extra monitoring infrastructure until this is proven.
+## 4. Verified vs still unverified
+
+**User-confirmed tests through 17 Nov 2026:** live status source extraction; manually synced baseline then `comparison=unchanged`; a scheduled execution returned `Has Page Changed? → false`; isolated synthetic Gmail Approve → correct Data Table row update; with corrected status, `Approved for WordPress?` True and earlier HTML builder worked; separate `Update a page` test wrote to WordPress without changing Draft status.
+
+**Not verified:** an actual new real 9401 cancellation successfully running **all** connected steps through the latest snapshot-based `Build WordPress Content` and WordPress draft. No positive route→WP evidence yet. No unattended delivery guarantee.
+
+## 5. Export findings to check in n8n UI
+
+1. **Active-state mismatch:** export has `active: false`, yet user confirmed a scheduled run. Inspect the current n8n workflow toggle/published version and a fresh scheduled execution.
+2. **Schedule interval anomaly:** `rule.interval = [{"field":"minutes","minutesInterval":30}, {}]`. Delete the trailing empty interval and save. Both triggers are properly connected.
+3. **Pending-email loss:** snapshot and approval branches fan out after persistence; Gmail failure leaves `pending` data that won't be selected again via `missingEvents`. Supervised manual recovery only; check failed Executions and table.
+4. **Staleness and single-notice scope:** approval can arrive much later than scrape, no post-approval re-fetch; reviewer must check current official source. Multiple Premuda notices, multiline notices, notice without a date, withdrawals and resumption are not end-to-end supported. `Snapshot Update Guard` false path silently ends.
+5. **Publishing safeguards:** WP node is **enabled**, but keep **WordPress page Draft** until a real event passes the new builder. Don't activate public status page on synthetic data. Historical test records might still exist in the DB; they're not automatically re-read into WordPress by this design.
+
+## 6. Supervised recovery and shutdown
+
+For a failed Gmail send after an event was stored: locate the failed n8n execution and the exact `pending` event row, recheck the official TP Line page, then manually resume/re-feed the **same** event through an isolated approval path; don't insert a duplicate or expect the original snapshot to replay. Restore test links and remove pins afterwards.
+
+**Emergency stop:** deactivate/unpublish the n8n workflow or disable the WordPress `Update a page` node. Before public launch, check the WordPress page status and run a real positive approval→Draft update.
+
+See [the current handoff](../context/next-session.md) and [MVP plan](../MVP_PLAN.md).
 
 ---
 
-*This document is a visual reference derived from the latest export, not a guarantee of current live n8n configuration.*
+*Historical diagrams and notes elsewhere in the repository may describe older disconnected prototype branches and are not authoritative for the 17 Nov export.*
