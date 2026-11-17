@@ -7,6 +7,27 @@
 
 > **Planning note (13 Nov 2026):** The current ordered MVP milestones, release gates, and precise next test live in **[MVP_PLAN.md](MVP_PLAN.md)**. This backlog retains implementation details and post-MVP ideas; some earlier sections describe historical/legacy approaches, not the live test-branch architecture.
 
+## Current priorities — supervised draft pilot (17 November 2026)
+
+This short list is the **active** backlog, audited against the 30-node `Premuda - Line Status Monitor(2).json` export. Older sections below are historical and may describe removed prototype nodes.
+
+**Must address next (combine related edits; no unnecessary micro-steps):**
+- [ ] **Verify live schedule activation vs export:** user observed a Schedule Trigger execution, but the export says `active:false`. Confirm from n8n UI and latest Executions.
+- [ ] **Remove trailing empty interval `{}`** from 30-minute Schedule Trigger rule; keep one interval.
+- [ ] **Keep WordPress page 1569 Draft** and verify no TEST content or remaining pinned output. `Update a page` node is enabled in export.
+- [ ] **Supervised first genuine TP Line 9401 interruption** → Jev route → notice persistence → Gmail approval → strict `Build WordPress Content` → WordPress draft. Inspect generated date/route/source and page output before publishing publicly.
+- [ ] **Check failed runs + pending announcements manually.** Snapshot may advance before Gmail delivery; the candidate selector only emails newly missing events. Existing `pending` must be manually replayed/recovered after verifying the official page.
+- [ ] **Explicitly decide launch monitoring responsibility:** fail-closed errors are visible in Executions but no automatic error notifications exist. Defer automation until justified, but do not call the system “unattended reliable”.
+- [ ] **Keep ambiguity fail-closed:** new source with multiple 9401 lines, a notice spanning several lines, unknown date, or withdrawal without explicit confirmation must not produce an unsupported public claim.
+
+**Already done / no need to repeat:** source extraction, manually synced baseline, unchanged-page scheduled run, batch persistence read-back, isolated Gmail approval+DB update, separate WordPress draft write. New snapshot-based builder not yet positive-tested.
+
+**Later (not required to validate the first pilot):** automatic retry/error workflow, robust multiline incident parser, separate batch approval, multi-notice publication, source re-fetch on approval, stateful active/resolved notices, Jadrolinija 401, Viber/Instagram/Facebook integrations, open-source packaging, analytics. Keep MVP simple.
+
+---
+
+## Historical backlog (earlier November 2026)
+
 ## Later — explicitly deferred to avoid overengineering
 
 **Default: Later unless the feature directly blocks safe launch.** The MVP is **one operator (TP Line), one route (9401), one human approval workflow and one WordPress status page**, plus simple scheduled checks and failure notification. Technical detail below is background/reference, not a requirement to build all of it immediately.
