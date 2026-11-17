@@ -2,10 +2,31 @@
 
 **Owner:** Društvo Premujana / premuda.hr  
 **Last reviewed:** 17 November 2026  
-**Status:** Supervised scheduled **draft-only** pilot; **not publicly launched**  
+**Status:** Mock-tested, WordPress **draft-only** pilot; exported live schedule disconnected; **not publicly launched**  
 **Canonical plan:** This file. Use [BACKLOG.md](BACKLOG.md) for additional ideas and [context/next-session.md](context/next-session.md) for the exact next hands-on action. See [TIME_LOG.md](TIME_LOG.md) for retrospective estimated effort and ongoing session tracking.
 
-## CURRENT DELIVERY CHECKPOINT — 17 November 2026 (authoritative)
+## Current delivery checkpoint — latest export v5 (17 November 2026)
+
+**Authoritative source:** `Premuda - Line Status Monitor (5).json` uploaded in current review. **31 nodes** (30 operational + 1 sticky); no pins, no disabled nodes, `active:false`. User reports controlled mock-based success across unchanged, unrelated routes, cancellation added/updated/replayed, removed, and duplicate event suppression.
+
+**Product decision:** Jev splits into `CANCELLATION_ADDED_OR_UPDATED`, `NOTICE_REMOVED`, `NO_RELEVANT_CHANGE`, and `NEEDS_REVIEW`. WP content is a **full replacement from current 9401 notices** on added/updated/removed relevant notices; no WP writes for unrelated lines; social notifications only for new/updated cancellations after approval, never for inferred resumption. **Retain name `NOTICE_REMOVED`.**
+
+**Immediate safety blockers before scheduled activation:**
+- [ ] `Schedule Trigger` and real official TP Line `HTTP Request1` are **disconnected** in export; manual runs go through `Mock HTTP Request` pointing to a Premuda test fixture. Restore live official-source connections and isolate mock testing.
+- [ ] Remove direct `Safe to Update Snapshot?` True → `Update Snapshot`. WordPress success must precede snapshot update for a relevant notice; keep `Build WordPress Content` → `Update a page` → `Update Snapshot`.
+- [ ] With `executionOrder:v1`, place WordPress branch above `Prepare Approval Candidates`/Gmail Send-and-Wait branch on canvas so WP sync happens promptly without awaiting Gmail decision.
+- [ ] Route `Safe to Update Snapshot?` False to visible error, not a silent stop.
+- [ ] Remove empty `{}` interval from 30-minute Schedule Trigger configuration.
+- [ ] Confirm WP page 1569 remains Draft, inspect test/pending rows, and change outdated Gmail email wording from WP approval to social approval.
+- [ ] Perform a supervised official-source run and one failed WP write/retry test; verify snapshot does not advance on WP failure.
+
+**After WP pilot:** Social `Approved for Social?` True has no connected publication node yet. The existing `Prepare Approval Candidates` reads new `missingEvents` only, so a previously stored pending event after Gmail failure is not automatically retried; fix before unattended FB/IG publishing. A full source freshness recheck before social publication is also pending.
+
+**Details:** [current workflow](context/workflow.md), [visual flow](docs/FLOW_GUIDE.md), [next-session handoff](context/next-session.md). The older delivery milestone details below are **historical and may conflict with this checkpoint**; do not rely on their earlier node wiring or status.
+
+---
+
+## Superseded delivery checkpoint — earlier 17 November export (v2)
 
 > **Read this section first.** The long milestones, old test-node descriptions and “next action” sections below preserve November 3–16 development history. Where they conflict, **this checkpoint and the [fresh-session handoff](context/next-session.md) supersede them**. Do not recreate prototype nodes or redo isolated tests already verified.
 
