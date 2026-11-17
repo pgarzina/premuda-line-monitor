@@ -1,10 +1,60 @@
 # Next session — precise n8n checkpoint
 
-**Updated:** 13 November 2026  
+**Updated:** 17 November 2026  
 **Overall roadmap:** [../MVP_PLAN.md](../MVP_PLAN.md)  
-**Status:** Test-only workflow. HTML is pinned with simulated notices; original Gmail and WordPress flows must remain disconnected.
+**Status:** Supervised scheduled **WordPress-draft-only** pilot; latest 30-node export reviewed; full positive real notice path not yet verified.
 
 > **Scope decision (13 Nov 2026):** Avoid further overengineering. Follow the [MVP product principle](../MVP_PLAN.md): focus on safe TP Line 9401 detection → one human approval → WordPress status update. Move complex incident logic, extensive testing/monitoring and new channels to [Later](../BACKLOG.md). Finish M1 with a concise end-to-end persistence check, one practical failure/retry check and simple no-overlap handling. Do not disable essential test/publication/uncertainty safeguards.
+
+## START HERE IN THE NEXT SESSION — 17 NOV 2026
+
+**Goal:** Finish **Premuda Line Monitor** safely and quickly. Do not redesign the workflow. User explicitly requested **combine related steps and avoid overengineering**. No new infrastructure or repeated micro-tests. Latest user-provided source is the 17 Nov 2026 **`Premuda - Line Status Monitor(2).json`** (30 nodes, 1 sticky, no pinData). The raw export **was not committed** to GitHub because it carries credential/webhook/account metadata.
+
+### Where we really are
+
+1. **Supervised pilot:** user-confirmed real **Schedule Trigger** execution ended at `Has Page Changed? → false`. Previously manually refreshed `premuda_line_state` baseline returned `comparison=unchanged`. Thus scheduled normal/no-change branch was demonstrated. The latest export also has Manual Trigger connected to the HTTP Request.
+2. **Connected flow in export:** HTTP GET TP Line → HTML `section.content` → existing snapshot → `Compare Snapshots` → IF changed → Jev (`RELEVANT_CHANGE` / `NO_RELEVANT_CHANGE` / `NEEDS_REVIEW`) → per-line Premuda event(s) → dedupe/batch storage verification → guarded snapshot update **and** Gmail approval → Data Table decision update → IF approved → `Build WordPress Content` → `Update a page` (page 1569).
+3. **All nodes enabled**, including WordPress writer; no pinned data. Gmail's match filter is `eventKey` **AND** `approvalStatus=pending`, and approval expression is now exact (not surrounded by newlines).
+4. **Publishing logic:** not historical DB aggregation, and not WP append. The new builder reads `Compare Snapshots.currentPageText` from the **same execution**, requires exactly **one** newline-delimited relevant 9401/Premuda line equal to the approved event, checks route/operator/interruption/source/datetime/key, escapes HTML and outputs a **full replacement** page with timestamp + official link + disclaimer. Blocks multiple notices and absent/malformed source. Page 1569 was tested to remain **Draft**, and **must remain unpublished** until real 9401 end-to-end approval passes.
+5. **Tests verified separately:** synthetic multi-event insert/re-query verification; Gmail Approve → correct Data Table row update; exact approved-status IF and earlier HTML builder; isolated WordPress draft update. **No confirmed positive real 9401 interruption through the latest builder and WP.** Existing official source had no relevant announcement at last successful baseline check.
+
+### Important export-vs-live discrepancy (check first)
+
+- **Latest export top-level `active: false`**, despite user explicitly reporting a **Schedule Trigger** execution. This may reflect export/version/live-state differences; **verify current activation in n8n UI and newest scheduled execution**, don't assert either inactive or active solely from export.
+- `Schedule Trigger` interval still contains `[{"field":"minutes","minutesInterval":30},{}]`. Delete trailing **empty `{}`**, leave only 30 minutes, save/republish as necessary. Both triggers are connected.
+- User's last request was to **review latest JSON and update all necessary GitHub docs for new chat**. Documentation refreshed; no changes applied to live n8n by the assistant.
+
+### Smallest practical next session
+
+**A. One combined operational check (no extra nodes):** inspect published/active state in n8n and remove blank Schedule Trigger interval. Confirm WordPress page 1569 is **Draft** with original non-test text and no pins. Check failed Executions + outstanding `pending` rows for the pilot.
+
+**B. Continue supervised checks.** If the next run is unchanged → expected stop; if unrelated notices change → Jev `NO_RELEVANT_CHANGE` updates snapshot without approval; if genuine 9401 interruption → inspect Jev result, stored event, Gmail approval and draft WP output. Before clicking Approve, **manually verify the official TP Line page still shows the exact notice**.
+
+**C. On first real relevant event:** verify `Build WordPress Content` actually executes with the captured snapshot after Gmail waits; verify WordPress draft page 1569 updates to official cited content; keep unpublished until human checks it. If a false/uncertain branch or email failure occurs, stop and inspect execution, **do not rerun blindly** because pending row and snapshot may already exist.
+
+**D. On actual positive end-to-end pass:** agree launch wording and publication switch; keep the ongoing manual review of errors until a minimal alert is added or manual operational commitment is explicit. Do not infer restoration from disappearing notices.
+
+### Known limitations worth retaining — but don't overengineer
+
+- **No automatic Gmail recovery**: snapshot can advance in parallel with email send, and `Prepare Approval Candidates` only reads `missingEvents`; a pending event after failed Gmail is not automatically resent. Manual recovery: find failed Execution + pending `eventKey`, re-check live source, re-feed **existing** event into isolated approval branch (as used in previous synthetic tests), then restore original wiring, avoiding duplicates.
+- **Freshness:** Gmail instruction says to verify the live notice; builder reads earlier captured scrape and never re-fetches after approval. Delayed approvals can publish stale notices if reviewer overlooks a change.
+- **Single notice MVP:** parsing is per newline matching `9401|Premuda`; multiple/multiline/unsupported notices can fail in extraction or WP builder. Unknown-date eventKey (`unknown`) is stored but can't pass builder's dated-key regex. Removal/resumption without explicit official confirmation must not be treated as normal service.
+- **Guard:** `Safe to Update Snapshot?` False branch ends silently. Errors from `Stop - Needs Review` etc appear in Executions; no separate notification workflow (explicitly deferred by user).
+- **Safety:** WordPress writer node is enabled; page is reportedly Draft from test. **Do not publish the page publicly** until genuine positive real-source path verified. Raw export contains private credential/account metadata: don't commit it.
+
+### Quick links
+
+- [Updated visual diagram](../docs/FLOW_GUIDE.md)
+- [Current exact workflow reference](workflow.md)
+- [Active launch gates](../MVP_PLAN.md)
+- [Concise backlog](../BACKLOG.md)
+- [Testing evidence](testing.md)
+
+---
+
+## Historical handoff log (3–17 November 2026)
+
+All the sections below are chronological implementation notes. Many earlier “next step”, pinned fixture, legacy branch and disabled-node statements are now **obsolete**. **Use the current handoff above as the start of a new chat.**
 
 ## Latest confirmed results
 
