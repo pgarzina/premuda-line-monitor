@@ -1,9 +1,54 @@
 # Premuda Line Monitor — MVP Delivery Plan
 
 **Owner:** Društvo Premujana / premuda.hr  
-**Last reviewed:** 13 November 2026  
-**Status:** Prototype under test — not production-ready  
+**Last reviewed:** 17 November 2026  
+**Status:** Supervised scheduled **draft-only** pilot; **not publicly launched**  
 **Canonical plan:** This file. Use [BACKLOG.md](BACKLOG.md) for additional ideas and [context/next-session.md](context/next-session.md) for the exact next hands-on action. See [TIME_LOG.md](TIME_LOG.md) for retrospective estimated effort and ongoing session tracking.
+
+## CURRENT DELIVERY CHECKPOINT — 17 November 2026 (authoritative)
+
+> **Read this section first.** The long milestones, old test-node descriptions and “next action” sections below preserve November 3–16 development history. Where they conflict, **this checkpoint and the [fresh-session handoff](context/next-session.md) supersede them**. Do not recreate prototype nodes or redo isolated tests already verified.
+
+**Product goal:** Official TP Line 9401 interruption → stored once → one human Gmail approval → a source-linked update on the WordPress status page. User explicitly requests **no overengineering**, no one-toggle-at-a-time steps, no new queue/error-workflow infrastructure during the supervised pilot.
+
+### Latest export vs live observations
+
+- **Latest source:** user-uploaded `Premuda - Line Status Monitor(2).json`, reviewed 17 Nov. 30 nodes (1 sticky), no pinned data, no node-level `disabled` flags. Both Manual and Schedule Trigger connect to `HTTP Request`; `HTML` extracts `section.content`; Jev uses 3-way relevance routing. Persistence, verification, Gmail approval and WordPress update are fully wired.
+- **Scheduled pilot confirmed by user:** one execution initiated by Schedule Trigger ended correctly at `Has Page Changed? = false` (no event/email/WP write). The official-site baseline was manually synchronized and a subsequent `comparison=unchanged` observed.
+- **Export anomaly:** `active:false` at top level **contradicts the user-confirmed scheduled run**. Verify currently published/active state in the n8n UI and fresh execution records; do not assume the export alone reflects live status. `Schedule Trigger.rule.interval` still includes one unwanted empty `{}` after the 30-minute entry.
+- **WordPress:** `Update a page` is **enabled** in exported nodes, targets page ID `1569`, Content expression `={{ $json.content }}`. User confirmed an isolated update kept page **Draft**. Keep it unpublished. Latest `Build WordPress Content` reads the **single approved notice from the captured official scrape**, compares exact normalized text, rejects multiple Premuda notices, and replaces the entire page. It does **not** aggregate historical DB events or read old WP HTML.
+
+### Tested / not yet tested
+
+| Capability | Evidence / status |
+|---|---|
+| TP Line live fetch, HTML extraction, baseline | **Passed**, latest selected CSS `section.content` |
+| Scheduled trigger and unchanged early exit | **Passed** by user report; one scheduled execution |
+| Synthetic 9401 event insertion/batch verification | **Passed** in previous supervised tests; exact current whole-chain positive path not tested |
+| Gmail Approve and correct DB row update | **Passed** with one isolated synthetic event; corrected whitespace expression |
+| `Approved for WordPress?` and earlier HTML generation | **Passed** in isolated synthetic test |
+| WordPress Update Page | **Passed separately** against draft |
+| **New snapshot-based builder → WP draft on real relevant 9401 notice** | **NOT YET VERIFIED** |
+| Multiple simultaneous notices, delayed approval freshness, failed-email auto-retry | **Not supported/guaranteed**; conservative/manual handling |
+
+### Minimal remaining launch gates — in priority order
+
+- [ ] **Check live n8n workflow status** and delete the extra blank Schedule Trigger interval. Confirm a subsequent **scheduled** run, preferably with no change, succeeds.
+- [ ] **Confirm WP target page remains Draft**, no test-only text/pinned data, and manually check `premuda_line_announcements` for stranded `pending` events or historical test rows. Only newly approved real notices are selected for rendering.
+- [ ] **Observe the first genuine new 9401 interruption**: event detection and storage, one Gmail request, approval after manually verifying the official source **still matches**, strict snapshot builder and correct WordPress **draft** update. If no real notice exists, wait for one; do not fabricate a public disruption.
+- [ ] **Inspect the draft** for correct Croatian text, route, source and date. Publicly publish only after the real positive path is verified. No automatic clearing of the page when notices disappear.
+- [ ] While supervised, **review failed Executions and outstanding pending rows** after changes. A Gmail error after DB insertion may strand pending and cannot be recovered via a standard rerun; retry same event only after verifying official source, using the previously tested isolated approval path.
+- [ ] **Before unattended/public routine use**, decide whether minimal failure notifications or a recurring manual-check commitment is sufficient. The current system cannot claim reliable unattended approval delivery.
+
+**Current accepted limitations:** fail closed on unsupported, ambiguous, multiline or multiple 9401 notices; unknown-date event keys may persist but are blocked at WP builder; no post-email source refetch, no explicit post-publication success column, no automatic stale-notice reconciliation. Test/public output is limited by a manually approved event with a strict text match, **not** by proof of source provenance. No Jadrolinija/social publishing in MVP.
+
+**Stop/rollback:** deactivate workflow in n8n and/or disable `Update a page`; keep WordPress Draft until the final gate passes. Do not treat absence of TP Line notices as proof of service resumption.
+
+---
+
+## Historical delivery plan and milestones (3–16 Nov 2026)
+
+The following sections preserve development history, earlier acceptance criteria and older node descriptions. They are **not** an accurate snapshot of the latest uploaded workflow; refer to the checkpoint above, [Flow Guide](docs/FLOW_GUIDE.md) and [workflow reference](context/workflow.md).
 
 ## Product principle — ship a real MVP, not a fully fledged service
 
