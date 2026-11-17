@@ -1,5 +1,29 @@
 # Testing — completed and remaining
 
+## Most recent test evidence — 17 Nov 2026
+
+> The entries below this heading are an archive of earlier prototype tests; the **current** structure is described in [workflow.md](workflow.md) and the [Flow Guide](../docs/FLOW_GUIDE.md). Evidence is reported by the user unless explicitly identified as an exported property.
+
+| Test | Result | Important limit |
+|---|---|---|
+| Live TP Line HTML `section.content` | **PASS** | Extracted no-notice page text |
+| Baseline resync and `Compare Snapshots` | **PASS** (`unchanged`) | Manually set matching pageText/hash, not automatic first baseline |
+| 30-minute Schedule Trigger | **PASS** by user report | Triggered real execution ending `Has Page Changed? → false`; export still says `active:false` and retains extra interval |
+| Batch event-key deduplication and read-back | **PASS** earlier synthetic fixtures | Does not prove end-to-end real notice handling |
+| Gmail approval → Save Approval Decision | **PASS** one synthetic event, correct row and full row output | Initially saved `\napproved\n`; later fixed exact expression |
+| IF `Approved for WordPress?` → previous HTML builder | **PASS** with corrected pinned event | Previous builder, not latest snapshot-matching builder |
+| WordPress `Update a page` to page 1569 | **PASS**, remained Draft | Isolated test; source→approval→WP positive chain still pending |
+| New `Build WordPress Content` using captured snapshot | **NOT TESTED positively** | Requires an actual new valid 9401 interruption (or controlled nonpublic full-chain fixture) |
+| Public status page publishing | **NOT DONE** | Leave WordPress page Draft |
+
+**Latest JSON structural audit:** `Premuda - Line Status Monitor(2).json` has 30 nodes, no pins or node-level disabled flags, both manual/schedule triggers wired, 30-minute rule **plus empty object**, `active:false` at export root; source code includes fail-closed interruption guard and exact pending-row approval update. Verified against export, **not** a direct n8n deployment state query.
+
+**Operational risks to validate as real notices occur:** no auto email retry after snapshot checkpoint; stale approval can use old snapshot; multiple/multiline 9401 notices blocked or incompletely parsed; no-date event stored with key `unknown` but WP requires date; unexpected withdrawal throws for review. Manual source verification and draft-only pilot are deliberate safeguards, not proofs of reliability.
+
+---
+
+## Historical test log (November 3–16, 2026)
+
 ## Verified manual tests
 1. TP Line real normal HTML extracted to `pageText` correctly; text said no notices currently published.
 2. IF checked `9401` and returned false for normal page.
