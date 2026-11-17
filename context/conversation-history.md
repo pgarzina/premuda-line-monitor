@@ -42,3 +42,17 @@ This is an operational summary of work completed together, **not a verbatim expo
 - No automatic polling or public publishing has been enabled.
 - Source credentials and n8n project/workflow exports have **not** been committed.
 - Next priority: robust per-incident identity without overcomplicating full-page extraction.
+
+## November 12–17, 2026 — Supervised pilot and latest export audit
+
+- Replaced fragile parallel existence-check attempts with a batch-oriented event model: collect notice events, find missing keys, insert only missing, re-read table, verify all expected unique keys, then conditionally checkpoint the source snapshot.
+- Consolidated the real source processing around `section.content` extraction, existing baseline requirement, Jev `RELEVANT_CHANGE / NO_RELEVANT_CHANGE / NEEDS_REVIEW`, individual notice hashing and fail-closed handling of non-interruption phrases.
+- Tested a single synthetic Gmail approval from a real persisted `pending` event; the exact matching Data Table row was updated. Initially `approvalStatus` contained surrounding newlines; expression formatting was corrected, and the exact `approved` IF True and earlier WordPress HTML builder were tested.
+- Separately executed the native WordPress update node against page 1569; content was written successfully while the page remained **Draft**. Removed temporary test record/pins and restored workflow connections by user report.
+- Re-synchronized the baseline from TP Line's live `section.content` after it changed compared with an older November 13 snapshot; subsequent comparison returned `unchanged`.
+- User explicitly chose **full WordPress-page replacement using one approved relevant notice from the original TP Line scrape**, rather than append-to-WP HTML or aggregation of historical Data Table rows. The builder requires an exact single-line match and supports only confirmed interruptions; no current-source recheck after email approval.
+- Activated 30-minute scheduling for supervised draft-only pilot. User confirmed an execution **started by Schedule Trigger** and finished `Has Page Changed? → false`. No Gmail or WP update on that no-change execution.
+- Reviewed latest uploaded `Premuda - Line Status Monitor(2).json` on **17 Nov 2026**: 30 nodes (including sticky), manual/scheduled triggers both connected, all nodes enabled, no pinData, WordPress node enabled, timezone Europe/Zagreb. Export has `active:false` even though user observed a scheduled execution; it still has a stray empty schedule interval. This requires UI verification, not speculation.
+- **Still unverified:** one real newly detected 9401 interruption passing through the **latest** full chain, including Gmail wait/resume, snapshot-matching builder, and WordPress draft. Keep the page unpublished. Email failure handling remains manual; optional error-alert workflow deferred by user to avoid overengineering.
+
+**Current operational handoff:** [next-session.md](next-session.md). This newer section **supersedes** the earlier “Current state” entry in this chronology (historical as of 6 Nov).
