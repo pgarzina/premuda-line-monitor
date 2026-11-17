@@ -1,4 +1,32 @@
-# Next session — precise n8n checkpoint
+# Next session — latest n8n checkpoint (export v5)
+
+**Updated:** 17 November 2026  
+**Reference:** [current workflow](workflow.md) · [flow diagram](../docs/FLOW_GUIDE.md) · [MVP plan](../MVP_PLAN.md)  
+**Status:** User-tested **mock** workflow with Jev routing and WP draft sync; export `active:false`; **Schedule Trigger disconnected**. Do **not** reactivate before fixes below.
+
+## Start here — keep it lean
+
+User has implemented Jev's four classifications and specifically wants to keep `NOTICE_REMOVED`, not rename it. Desired behavior: WP sync for added, modified, or removed 9401 notices; Gmail/social approval for new or modified **cancellation** events only; unrelated routes do not change WP. Mock-based tests were reported passing, including cancellation removal and event deduplication.
+
+Latest provided **`Premuda - Line Status Monitor (5).json`** has **31 total nodes** (30 functional + sticky), no pins, none disabled, `executionOrder:v1`, and exported `active:false`. The manual trigger currently calls `Mock HTTP Request` (`/stanje-linija-default/`), **not the official TP Line source**. Both `Schedule Trigger` and `HTTP Request1` (official source) are disconnected.
+
+**Immediate next changes — combine edits, no node-by-node ping-pong:**
+
+1. **Remove the unsafe edge:** `Safe to Update Snapshot?` True → direct `Update Snapshot`. Keep `Build WordPress Content` → `Update a page` → `Update Snapshot` and `NO_RELEVANT_CHANGE` → `Update Snapshot`. WP must succeed before committing relevant-change snapshot.
+2. **WordPress before Gmail:** `Safe to Update Snapshot?` True remains connected to `Build WordPress Content` AND `Prepare Approval Candidates`. With v1 branch execution order, place WP branch **above** Gmail branch on canvas so Gmail's `sendAndWait` can't prevent prompt WP sync. No extra routing node required.
+3. **Visible guard failure:** connect `Safe to Update Snapshot?` False to a visible error (or edit/reuse an existing stop node so guard reason is preserved). Current False output stops silently.
+4. **Switch test source to official:** connect Manual and Schedule Trigger to `HTTP Request1`, which fetches `https://www.tp-line.hr/hr/stanjelinija`; disconnect `Mock HTTP Request` from the live path. Remove extra empty `{}` in Schedule Trigger interval; retain 30-minute rule. Avoid writing simulated data to public channels. Do not activate until checks.
+5. **Email wording:** `Approve Premuda Notice` still says review before posting to premuda.hr; update to approval for **social posts**. `Approved for Social?` True currently stops — FB/IG integration intentionally pending.
+6. **Combined final check:** WP page 1569 is still Draft; manual official-source run works; WP success updates snapshot; intentionally failed WP update leaves snapshot old so next poll retries. Check failed runs and outstanding `pending` events before scheduling.
+
+**Known later limitation:** `Prepare Approval Candidates` considers only fresh `missingEvents`. An event may be stored and snapshot advanced after successful WP while Gmail fails, leaving an unresent `pending` row. Address before unattended social publication, not by overengineering the current WP pilot.
+
+**Do not commit the raw n8n JSON** (account and credential metadata). Use [current reference](workflow.md) for exact wiring and [visual guide](../docs/FLOW_GUIDE.md) for actual vs target diagrams.
+
+---
+
+## Historical checkpoint from earlier export (v2) — superseded by the section above
+
 
 **Updated:** 17 November 2026  
 **Overall roadmap:** [../MVP_PLAN.md](../MVP_PLAN.md)  
