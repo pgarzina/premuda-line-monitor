@@ -1,5 +1,7 @@
 # Requirements — Premuda Line Monitor
 
+> **Implementation checkpoint (17 Nov 2026):** Original requirements below record the initial product vision and prototype choices, not every detail of the latest export. Current implemented MVP is **TP Line 9401 only**, 30-minute scheduled monitoring, `section.content` extraction, snapshot comparison → Jev relevance routing, per-notice deduplication, Gmail human approval, and WordPress draft page **1569** full-page replacement for one approved matching interruption. Historical full-`body` selector and upfront `Premuda OR 9401` IF are no longer the connected design. Scheduled unchanged run was user-confirmed; export `active:false` requires live UI verification. The current builder's real positive 9401→WordPress path is untested. Scope and safety requirements stay valid; see [current workflow](workflow.md) and [handoff](next-session.md).
+
 ## Problem
 During bura, TP Line catamarans and Jadrolinija ferries can be delayed, cancelled or suspended, leaving people unable to travel between Premuda and Zadar. Operators publish notices on their websites. Društvo Premujana wants reliable community updates.
 
