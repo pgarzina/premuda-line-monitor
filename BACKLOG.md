@@ -1,5 +1,34 @@
 # Premuda Line Monitor — MVP & Improvement Backlog
 
+**Last updated:** 18 November 2026
+**Active workstream:** Isolated Facebook/Instagram publishing smoke test. Read [current handoff](context/next-session.md) and [Meta test setup](context/social-publishing.md) before acting. Older sections below describe historical checkpoints and should **not** override this list.
+
+## Current priorities — 18 November 2026
+
+**Now (group actions; no one-toggle-at-a-time guidance):**
+- [ ] Confirm `Meta - Premuda Facebook TEST` holds a valid current Page token for `1417921358073660`; check revocation/rotation of Facebook tokens previously exposed in chat.
+- [ ] Create **separate manual-only** `Premuda Social Publisher TEST` n8n workflow with mock approved event, obvious **TEST** caption and **only TEST Meta credentials/IDs**. Keep main monitor `dry_run`.
+- [ ] Set cloned IG Wait explicitly to **20 seconds**, check container `FINISHED`, export JSON for review **before** publishing.
+- [ ] Publish **once** to TEST FB and TEST IG, inspect both resulting IDs/feeds. TEST feeds are public; no simulated notice on production accounts.
+- [ ] Clone a fully isolated full-monitor test (mock TP Line HTML; separate test Data Tables; no production WordPress writer or 30-min schedule), and verify approve/reject/update/remove, event dedupe and mixed success.
+- [ ] Choose minimum safe handling for partial publication/uncertain Meta responses and stale approvals before any production auto-publish; do **not** redo upstream event deduplication.
+- [ ] Replace temporary Premuda JPEG with a **single** branded generic notice image; retain dynamic caption.
+
+**Current verified foundation:**
+- [x] 40-node 18 Nov export with live-source 30-minute trigger, per-event storage/dedupe, WordPress replacement and Gmail approval.
+- [x] FB TEST Page visible through Graph API with `CREATE_CONTENT`/management tasks.
+- [x] Instagram TEST linked to FB TEST; dedicated Employee System User token successfully reads test username.
+- [x] FB/IG nodes connected only to social IF **True**; **False** stops; main caption builder outputs `dry_run`.
+- [x] Production IG media-container creation/readiness check tested previously **without** publishing.
+
+**After first test (later):** minimal platform publish-state handling, source freshness recheck, pending-Gmail recovery, error alerts; Jadrolinija 401, Viber, analytics and general release packaging remain outside this immediate effort.
+
+**Security:** prior chat included three complete Page access tokens. Treat them as exposed until revoked/rotated; never commit tokens or unredacted workflow exports.
+
+---
+
+## Archived backlog checkpoints — 17 November 2026 and earlier
+
 **Project:** Stanje linija / Premuda Line Monitor  
 **Last updated:** 17 November 2026  
 **Owner/operating context:** Društvo Premujana, premuda.hr  
