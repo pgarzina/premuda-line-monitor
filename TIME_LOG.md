@@ -1,8 +1,8 @@
 # Premuda Line Monitor — Effort Log
 
-**Last updated:** 17 November 2026  
+**Last updated:** 18 November 2026  
 **Project start:** 3 November 2026  
-**Stage:** Supervised scheduled draft-only pilot; public launch pending real positive source→WP test  
+**Stage:** Scheduled TP Line monitor + social publishing TEST setup; no published FB/IG test posts  
 
 ## Estimated effort so far
 
@@ -38,6 +38,8 @@ When we work on this project together, update this log at a meaningful session b
 |---|---|---:|---|---|
 | 13 Nov 2026 | Historical baseline through four-event collection | Included in 10–20 h baseline | Retrospective estimate | Do not add separately to the total |
 | 16–17 Nov 2026 | Approval chain, WordPress draft write, snapshot-based builder, schedule validation and latest export/docs review | **Unknown / not clocked** | User-reported activity | Added for chronology only; do **not** add invented hours to the historical 10–20 h estimate |
+
+| 18 Nov 2026 | FB/IG Meta app setup, business portfolio + TEST assets, System User token, n8n social branch audit and GitHub handoff | **Unknown / not clocked** | User-reported activity | No time added to historical estimated effort; TEST publish not yet performed |
 
 ### How to update totals
 
