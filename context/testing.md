@@ -1,5 +1,35 @@
 # Testing — completed and remaining
 
+## Latest evidence — 18 November 2026
+
+**Source of workflow structure:** user-uploaded `Premuda - Line Status Monitor (5)(1).json`: 40 nodes, `active:true`, 30-minute interval, no pins/disabled nodes. This is **not** a live n8n API query. Detailed Meta setup: [social-publishing.md](social-publishing.md).
+
+| Test | Evidence | Limit |
+|---|---|---|
+| Manual/scheduled TP Line fetch, baseline, unrelated page changes, deduped events | Previously user-tested; latest export contains official fetch and storage branches | No new supervised full-chain live interruption shown in this session |
+| WordPress full-page replacement (target page 1569) | Previously user-tested update; latest source builder mirrored current TP Line notices | Actual WP Draft/Published status not verified from export |
+| Gmail approval -> event `approvalStatus` -> `Approved for Social?` | Previous approved-event tests and connections in latest export | Pending events after Gmail failure may be stranded |
+| Production Instagram token read and media-container `FINISHED` | `@premuda.hr` ID `17841480228342502`, image and caption accepted; status `FINISHED` | **`media_publish` NOT executed**; no production IG post |
+| Facebook TEST Page access | Graph API Explorer `GET /me/accounts?fields=id,name,tasks` returned `Premuda Monitor TEST`, `1417921358073660`, with `MANAGE`/`CREATE_CONTENT` | Does not prove Page token in n8n or publish call works |
+| TEST Instagram + FB asset linking | Meta Business Settings showed `@premuda.monitor.test` (`17841459939870477`) linked to `Premuda Monitor TEST` | Link alone does not grant API scope |
+| Unified Login generated TEST token | Initially returned `data:[]`, or production IG ID; direct TEST-ID lookup failed | Repeated Unified Login generation not a reliable solution |
+| Dedicated TEST System User | `Premuda n8n TEST` Employee, IG Content and app access; direct `GET /v27.0/17841459939870477?fields=id,username` returned correct TEST username | **READ access verified; Instagram publishing not yet verified** |
+| Production social dry-run guard | Latest export: `Build Social Post.publishMode='dry_run'`, IF True -> both FB/IG, False -> none | Executing an HTTP POST node manually bypasses the gate |
+| FB + IG live TEST feed posting | **NOT YET RUN** | Separate manual-only TEST workflow must be reviewed first |
+
+**Open test hazards:** latest export's `Wait` node stores `amount:20` without a unit; explicitly set **Seconds** in TEST. No cross-platform post IDs / success tracking are stored in the event table. A retry after partial success can duplicate social posts, even if event ingestion dedupe is working. No stale-approval re-fetch.
+
+### Next controlled evidence
+
+1. Validate TEST Facebook token for Page `1417921358073660` and revoke/rotate any Facebook Page credentials exposed in the earlier chat.
+2. Build/examine **TEST-only** manually triggered social workflow: fake approved event, obviously TEST caption, only TEST Page + IG IDs and creds, `publishMode:'live'`, 20-second IG Wait.
+3. One deliberate post to each TEST account; verify returned published IDs and public TEST feed content. **Do not** use the real Premuda accounts.
+4. Separately test full end-to-end mock monitor with **isolated Data Tables and no production WP writes**.
+
+---
+
+## Historical test evidence — 17 November 2026 and earlier
+
 ## Most recent test evidence — 17 Nov 2026
 
 > The entries below this heading are an archive of earlier prototype tests; the **current** structure is described in [workflow.md](workflow.md) and the [Flow Guide](../docs/FLOW_GUIDE.md). Evidence is reported by the user unless explicitly identified as an exported property.
