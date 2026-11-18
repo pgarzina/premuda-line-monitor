@@ -1,5 +1,43 @@
 # Premuda Line Monitor — MVP Delivery Plan
 
+**Last reviewed:** 18 November 2026
+**Active phase:** TP Line monitoring/WordPress sync + **isolated FB/IG TEST publishing validation**, not public social launch.
+**Canonical fast handoff:** [context/next-session.md](context/next-session.md) · [social publishing details](context/social-publishing.md).
+
+## Current delivery checkpoint — 18 November 2026
+
+**Latest static export:** `Premuda - Line Status Monitor (5)(1).json` has **40 nodes**, 30-minute schedule, `active:true`, zero pins/disabled nodes, official TP Line source attached to manual/schedule triggers. The WordPress writer targets page **1569**; WP Draft/Published state is not independently known. Facebook and Instagram API publisher nodes are wired behind `Build Social Post.publishMode:'dry_run'` and `Social Publish Enabled?`. The IF's True output feeds both FB and IG; False is unconnected. **No social publication is verified**.
+
+**Functional rules:** `CANCELLATION_ADDED_OR_UPDATED` -> event-key deduplication, WP sync, Gmail approval for potential social post; `NOTICE_REMOVED` -> WP sync only, no resumption claim; `NO_RELEVANT_CHANGE` -> snapshot update only; `NEEDS_REVIEW` -> error/review. Existing event dedupe should be reused. User prefers no extra architecture and grouped implementation steps.
+
+### Completed / verified toward social MVP
+
+- [x] Production IG read access and create-container / status `FINISHED` preparation tested; `media_publish` **not executed** for real Premuda.
+- [x] Facebook TEST Page **Premuda Monitor TEST** (`1417921358073660`) appears in `/me/accounts` with Page content-management tasks.
+- [x] Instagram TEST `@premuda.monitor.test` (`17841459939870477`) linked to TEST Facebook Page in correct Island Premuda portfolio.
+- [x] Explicit Employee System User `Premuda n8n TEST` with TEST Instagram Content access + app access created.
+- [x] System User token in n8n `Meta - Premuda Instagram TEST` returned correct TEST user from direct `?fields=id,username` API request.
+- [x] Main workflow social nodes wired, credentials attached, and dry-run gate corrected in latest export.
+- [x] 30-minute schedule interval contains only one configured rule in latest export; older disconnected schedule / stray `{}` warnings are superseded.
+
+### Short remaining steps — do in batches
+
+- [ ] **Confirm TEST Facebook Bearer token** is valid for Page `1417921358073660` and update/revoke credentials previously exposed in a troubleshooting chat.
+- [ ] **Create an isolated `Premuda Social Publisher TEST` n8n workflow**, manual trigger + clearly fake approved event + copied social builder/IF/FB/IG nodes; **no production schedule, WordPress or Data Tables**. Replace every Page/IG ID and Bearer credential with TEST versions; mark captions clearly `TEST — NIJE STVARNA OBAVIJEST`.
+- [ ] In cloned TEST workflow, set `publishMode:'live'`, and Wait interval **20 Seconds explicitly** (main export `Wait` had `amount:20` without unit). **Review exported TEST JSON before first POST.**
+- [ ] Execute only once; confirm Facebook post ID, Instagram published media ID and actual TEST feed text. TEST feed posts are publicly viewable; never post a fake cancellation to the real accounts.
+- [ ] Clone full monitor **separately** with isolated TEST data tables and fixtures for detection → deduplication → approval → publication test; no production WP writes.
+- [ ] Before unattended production social publication: final static branded image, verify approval/source freshness, handle partial FB/IG success and manually retried requests without duplicate public posts; decide minimal per-platform result tracking.
+- [ ] Verify live n8n published version, WordPress page publication state, errors and stranded pending approvals in operational UI.
+
+**Important distinction:** upstream eventKey deduplication is already implemented and tested, but it is **not the same as exactly-once FB/IG publishing**. Do not create a second event table solely to re-deduplicate notices; track the limited publishing-retry risk separately.
+
+**Stop/rollback:** keep main workflow `dry_run`; never execute individual live Meta POST nodes in production because that bypasses the gate. Do not commit raw n8n exports or tokens.
+
+---
+
+## Archived plan checkpoints (17 November 2026 and earlier)
+
 **Owner:** Društvo Premujana / premuda.hr  
 **Last reviewed:** 17 November 2026  
 **Status:** Mock-tested, WordPress **draft-only** pilot; exported live schedule disconnected; **not publicly launched**  
