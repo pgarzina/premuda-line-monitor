@@ -1,6 +1,6 @@
 # Decisions / ADRs
 
-> **Current decisions (17 November 2026):** ADR-010–013 below supersede outdated prototype statements in ADR-001–009 about the current selector, prefilter, disconnected Gmail/WordPress integration and whole-page event hashing. Earlier ADRs remain as historical rationale. See [workflow.md](workflow.md) and [next-session.md](next-session.md) for the deployed export audit.
+> **Current decisions (18 November 2026):** ADR-014–016 at the bottom describe the latest social-post rules, isolated TEST environment and Instagram System User token. ADR-001–013 document historical rationale and may describe superseded wiring. See [workflow.md](workflow.md), [social-publishing.md](social-publishing.md) and [next-session.md](next-session.md).
 
 
 ## ADR-001 — Full-body extraction accepted for v1
@@ -51,3 +51,18 @@ No new queue, retries or separate Error Trigger workflow now. The database store
 ## ADR-013 — Conservative source change semantics (17 Nov 2026)
 
 The current implementation extracts `section.content`, compares full snapshots via Jev, and deduplicates per-newline Premuda notice text. It only supports clearly worded interruptions (`plovidba u prekidu|ne plovi|otkazan`). Corrections/removal without explicit resumption, unexpected page structure, mixed or multiline notices and missing dates should not trigger unsupported public status updates. No “all clear” inference from a disappeared announcement. The code still contains an unreachable `first_snapshot` branch; baseline startup must be handled consciously.
+
+
+## ADR-014 — Social posts only for added/updated interruptions; one generic image (18 Nov 2026)
+
+User chose **one generic fixed image** with the operator announcement in a dynamic Croatian caption. Do not create three visual templates: social posts are eligible only for **new or materially updated interruption notices** after Gmail approval. `NOTICE_REMOVED` updates the WordPress mirror only; no automatic resumption post. Keep the existing Jev route names, event-key dedupe and approval flow.
+
+## ADR-015 — Production social kill switch + isolated TEST accounts (18 Nov 2026)
+
+The main workflow's `Build Social Post` emits `publishMode:'dry_run'`; `Social Publish Enabled?` permits FB/IG only on True (`live`), and False is disconnected. Production publisher nodes reference actual Premuda Page and Instagram IDs and must **not** be manually executed. For end-to-end publication testing, use a **separate manual-only n8n TEST workflow**, explicit TEST account credentials and IDs, obviously synthetic caption, and no production Data Tables or WordPress writer. The TEST feeds are not private; avoid misrepresenting mock disruptions. Reuse one test workflow and group steps, not many tiny setup phases.
+
+## ADR-016 — Explicit portfolio System User for Instagram TEST token (18 Nov 2026)
+
+The Unified Login path repeatedly produced valid-looking tokens but returned `GET /me/assigned_instagram_accounts` = `data:[]` (sometimes even the production IG ID), and direct TEST IG lookup failed. The business had confusing multiple portfolios/browser account identities. After confirming the correct `Island Premuda | Otok Premuda` portfolio and the separate TEST Facebook/Instagram assets, the user created Employee **System User `Premuda n8n TEST`** with `Premuda Social Publisher` app access and TEST Instagram Content access. The generated system-user Bearer token saved in n8n passed **direct, read-only** `GET /17841459939870477?fields=id,username`. This does not establish a successful public publish yet.
+
+**Security follow-up:** Page access tokens were pasted into troubleshooting chat; verify revocation/rotation. No access tokens or raw n8n credential-bearing exports in Git. **Operational limitation:** upstream event dedupe does not prevent FB/IG duplicate posts on partial success/retries; resolve minimally before unsupervised publishing.
