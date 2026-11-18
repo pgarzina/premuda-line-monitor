@@ -1,49 +1,85 @@
-# Current n8n workflow reference — 17 November 2026
+# Current n8n workflow reference — 18 November 2026
 
-**Source reviewed:** user-provided `Premuda - Line Status Monitor (5).json`. This is a **static export**, not a claim about live n8n state. **31 nodes (30 operational + 1 sticky note), no pins, no disabled nodes, exported `active:false`**. All user-reported main scenario tests passed against a mock source; live scheduled behavior after rewiring is unverified.
+**Source:** user-uploaded `Premuda - Line Status Monitor (5)(1).json` (latest supplied static export); **40 nodes**, `active:true`, one **30-minute** Schedule interval, `timezone: Europe/Zagreb`, **no pinData**, no disabled nodes. This describes the *export*, not an independently queried live/published n8n revision. **No raw export committed.**
 
-**Product decision:** Keep Jev classification name `NOTICE_REMOVED`. Sync WordPress **only when 9401/Premuda notices change** (added, updated, removed). Social notifications will be **cancellation added/updated only**, after approval. A notice disappearing must not be announced as a restored sailing. Keep WordPress and social independently controlled.
+**Product behavior:** WordPress status page reflects additions, changes and removals of relevant source notices. **Social only** for new/updated confirmed TP Line 9401 cancellation/interruption events with Gmail approval. Preserve Jev route name **`NOTICE_REMOVED`**; never announce restoration just because a notice disappeared.
 
-## Source, comparison, route selection
+## 1. Main source and classifier
 
-- Manual Trigger → **`Mock HTTP Request`** (`https://premuda.hr/stanje-linija-default/`) → `HTML` (`section.content`) → `Get Previous Snapshot` → `Compare Snapshots` → `Has Page Changed?` → `TypeSafe AI1`.
-- **BLOCKER:** `Schedule Trigger` is disconnected, as is official TP Line `HTTP Request1` (`https://www.tp-line.hr/hr/stanjelinija`). Reconnect both Manual and Schedule Trigger to the real source before launch; isolate/mock testing safely.
-- Schedule Trigger retains an extra empty interval `{}` after the 30-minute interval; remove it.
-- `Compare Snapshots` refuses missing baseline or empty current extraction, normalizes whitespace and outputs previous/current page text, pageHash, comparison, checkedAt. Its `first_snapshot` branch is unreachable under current guard; existing baseline is required.
-- Jev routes: output 0 `CANCELLATION_ADDED_OR_UPDATED` → event storage; output 1 `NOTICE_REMOVED` → WordPress builder; output 2 `NO_RELEVANT_CHANGE` → `Update Snapshot`; output 3 `NEEDS_REVIEW` → `Stop - Needs Review`. Unchanged page stops before Jev.
+- `When clicking ‘Execute workflow’` and `Schedule Trigger` -> `Get TP line status` (official `https://www.tp-line.hr/hr/stanjelinija`).
+- `Mock HTTP Request` points to a fixture but is **disconnected**; don't accidentally reconnect it to live WP/data branches.
+- `HTML` extracts `section.content` into `pageText`.
+- `Get Previous Snapshot` reads `premuda_line_state` for `TPLine-9401`.
+- `Compare Snapshots` requires a nonempty existing baseline and source content, normalizes whitespace and computes a page fingerprint. A missing baseline **throws**; the `first_snapshot` branch is currently unreachable.
+- `Has Page Changed?` returns False -> stop; True -> `TypeSafe AI1`.
+- Exact Jev output order:
+  1. `CANCELLATION_ADDED_OR_UPDATED` -> `Prepare Premuda Event`
+  2. `NOTICE_REMOVED` -> `Build WordPress Content`
+  3. `NO_RELEVANT_CHANGE` -> `Update Snapshot`
+  4. `NEEDS_REVIEW` -> `Stop - Needs Review` error
 
-## Event persistence and social approval
+## 2. Event storage + Gmail approval
 
-- `Prepare Premuda Event` extracts *new/modified* newline-delimited Premuda/9401 interruption notices, rejects removals/unsupported wording, computes notice-text-hash eventKeys and generates `pending` interruption candidates. Works with new/updated notices, not removals.
-- Existing sequence remains: `Collect Premuda Events` → `Get Stored Premuda Events` → `Find Missing Premuda Events` → `Has Missing Premuda Events?` → optional insert → `Get Stored Premuda Events (Verify)` → `Verify Complete Premuda Batch` → `All Premuda Events Stored?` → `Snapshot Update Guard` → `Safe to Update Snapshot?`.
-- Already stored keys correctly take the False (no missing) route to verification; `Prepare Approval Candidates` returns no items when `missingEvents=[]`. A previously approved identical event will not resend Gmail. Updated text normally generates a new key.
-- `Safe to Update Snapshot?` True currently fans out to **three destinations**: `Prepare Approval Candidates`, **direct `Update Snapshot`**, and `Build WordPress Content`. The direct snapshot edge is **unsafe** and must be removed before scheduling.
-- `Prepare Approval Candidates` → `Approve Premuda Notice` (Gmail sendAndWait) → `Save Approval Decision` → `Approved for Social?` (True unconnected: FB/IG not implemented). Approval email still refers to publishing on premuda.hr; update wording to social publication.
-- Pending approval recovery limitation: `Prepare Approval Candidates` considers only *missing/new* events; after a stored pending event and failed Gmail, normal reruns will not re-send approval. This matters before unattended social posting.
-- `Snapshot Update Guard` checks verified batch and event fields, but **does not establish provenance** of the fetched page. Tests from Mock HTTP Request produce normal-looking `TPLine-9401-` keys. Keep test traffic away from public publication.
-- `Safe to Update Snapshot?` False currently has **no connection** (silent stop). Route to a visible error.
+```text
+Prepare Premuda Event
+  -> Collect Premuda Events
+  -> Get Stored Premuda Events (premuda_line_announcements)
+  -> Find Missing Premuda Events
+  -> Has Missing Premuda Events?
+       true  -> Expand Missing Premuda Events -> Insert Missing Premuda Events
+       false -> direct verification read
+  -> Get Stored Premuda Events (Verify)
+  -> Verify Complete Premuda Batch
+  -> All Premuda Events Stored?
+       false -> Stop - Incomplete Batch
+       true  -> Snapshot Update Guard -> Safe to Update Snapshot?
+                   false -> Stop and Error1
+                   true  -> Build WordPress Content
+                         -> Prepare Approval Candidates
+```
 
-## WordPress synchronization
+- `Prepare Premuda Event` splits newline-delimited relevant notices, accepts interruption phrases `plovidba u prekidu|ne plovi|otkazan` and hashes each normalized notice for a stable `eventKey` (date + hash). This is *notice version* deduplication, not a full incident-lifecycle identifier.
+- `Find Missing Premuda Events` excludes previously saved event keys; verification checks expected count, missing and duplicate keys.
+- `Safe to Update Snapshot?` True connects separately to both WP-building and Gmail-candidate paths; **no direct True -> Update Snapshot shortcut**.
+- `Prepare Approval Candidates` uses only newly missing/persisted events; `Approve Premuda Notice` uses Gmail Send and Wait; `Save Approval Decision` updates a pending matching `eventKey` to approved/rejected/needs_review; `Approved for Social?` gates the next step.
+- Important limitation: if the Gmail approval step fails after insertion/snapshot checkpoint, previously stored `pending` events may not be automatically re-emailed. Supervised/manual recovery remains required.
 
-- `Build WordPress Content` uses `Compare Snapshots.currentPageText` (same execution), checks that content includes TP Line status headings, escapes HTML, filters each newline for `9401` or `Premuda`, and generates full replacement HTML: list of current 9401 notices or a neutral no-active-notices message; official source link and last source-check timestamp.
-- `NOTICE_REMOVED` → builder directly. `Safe to Update Snapshot?` True → builder as well. `Build WordPress Content` → `Update a page` (WP page 1569) → `Update Snapshot`. WP node is enabled; page was previously reported **Draft**, but export alone cannot confirm its current published status.
-- **BLOCKER:** Direct `Safe to Update Snapshot?` → `Update Snapshot` can advance baseline **before WP succeeds**, suppressing retry after WP failure. Remove direct edge. WP-success → snapshot remains.
-- **Execution-order concern:** workflow setting `executionOrder:v1`. Gmail branch is placed above WordPress on the canvas and may run first and wait. Move the WordPress branch above the approval branch (or otherwise sequence WP first) so Gmail approval does not delay WP sync. Ensure WP does not depend on approval outcome.
-- `NO_RELEVANT_CHANGE` → snapshot-only path is intentional: unrelated TP Line changes are recorded internally without touching WordPress.
+## 3. WordPress sync
 
-## Immediate safe changes before reactivation
+- `Build WordPress Content` reads `Compare Snapshots.currentPageText` from the same execution; validates expected headings; filters current lines matching 9401 or Premuda; HTML-escapes and constructs a **full replacement** of WP page content (header, list or neutral “no notice”, timestamp, official source and disclaimer).
+- `Update a page` writes the content to WordPress **page ID `1569`**; successful output connects to `Update Snapshot`.
+- `NOTICE_REMOVED` also flows through WP builder and the same WP-success-to-snapshot path (without Gmail/social).
+- `NO_RELEVANT_CHANGE` updates snapshot directly, without WP.
+- The export does **not** prove whether page 1569 is Draft/Published; verify separately in WordPress. A neutral “no current TP Line notice” statement is **not** confirmed normal operation.
 
-1. Disconnect direct `Safe to Update Snapshot?` True → `Update Snapshot`; retain `Update a page` → `Update Snapshot`.
-2. Make WordPress update path execute *before* the Gmail sendAndWait branch for new cancellations (with executionOrder v1, canvas top-to-bottom ordering matters).
-3. Wire `Safe to Update Snapshot?` False to a visible stop/error with guard reason.
-4. Restore official HTTP source: connect Manual and Schedule Trigger to `HTTP Request1`; remove/disable mock from the live path, and remove empty Schedule Trigger interval.
-5. Confirm WP page 1569 is still Draft and all test-only source/fixtures are isolated; change Gmail copy to say prospective social publication.
-6. One supervised real-source no-change run, one WP-success snapshot run, and one deliberately failed WP write verifying **snapshot stays unchanged**. Check pending rows/failed Executions before scheduling.
+## 4. Connected social branch — gated off in production
 
-## Verified versus pending
+```text
+Approved for Social? (true)
+  -> Build Social Post
+       eventKey, caption (Croatian), imageUrl, publishMode:'dry_run'
+  -> Social Publish Enabled?
+       False -> stop
+       True  -> Publish FB Post
+             -> Create IG Container -> Wait -> Check IG Container
+                -> IG Container Ready? (FINISHED) -> Publish IG Post
+```
 
-**User-reported controlled scenarios passed:** unchanged; unrelated route notice; 9401 cancellation added; updated/replayed cancellation; removed notice returning to normal; removed 9401 while other routes remain affected; duplicate event skip; WP draft behavior.
+The two entries under True are **parallel branches**, NOT a Facebook→Instagram sequence.
 
-**Not established from JSON:** actual live website content validity during all tests; functioning scheduled official TP Line path (currently disconnected); resilience of WordPress failure → retry; no duplicate approval after partial email failure; safety of future automated FB/IG publishing.
+**Production endpoints in this main export:**
+- FB: `POST https://graph.facebook.com/v27.0/940640762465985/feed` with `message`, `link`, `Meta - Premuda Facebook` credential.
+- IG: `POST https://graph.facebook.com/v27.0/17841480228342502/media` with `image_url` and `caption`; `GET /{container-id}?fields=status_code`; if `FINISHED`, `POST /17841480228342502/media_publish`. All use the production IG Bearer credential.
+- `Build Social Post` uses the temporary public JPEG `https://premuda.hr/wp-content/uploads/2026/11/20260817_195129.jpg`; caption includes the original announcement, status link, TP Line source, hashtags.
+- **Critical invariant:** `Build Social Post` has `publishMode: 'dry_run'`, so normal main workflow runs cannot enter either Meta publishing branch. **Manual “Execute step” on a POST node bypasses this gate — do not do that.**
+- **Wait issue:** the latest export contains `{amount:20}` **without an explicit unit**; configure `Wait Unit = Seconds` in the separate TEST workflow before publishing.
+- `IG Container Ready?` false output currently ends silently; no retries/status table. Do not interpret missing response as successful publishing.
+- Existing event dedupe is **not** per-platform publish idempotency. No FB/IG published IDs are persisted.
 
-See [visual guide](../docs/FLOW_GUIDE.md), [handoff](next-session.md) and [MVP plan](../MVP_PLAN.md). **Do not commit raw n8n export**; it includes account/credential/workflow metadata.
+## 5. Known risks, validation and next work
+
+- Real-time source freshness after a delayed approval is **not** rechecked by the social branch; approver must check the TP Line original first.
+- Multi-line notices and unexpected page format may fail or be misread; preserve manual review and don't infer service restoration.
+- n8n status exported as `active:true` and one 30-minute interval; still verify published revisions/execution log in UI as needed.
+- Production social remains intentionally dry-run. **Do not toggle to live** before isolated TEST account smoke test, final image, Facebook token check, and partial-publish recovery decision.
+- Continue at [social-publishing.md](social-publishing.md) and [next-session.md](next-session.md). See [testing.md](testing.md) for test evidence and [../docs/FLOW_GUIDE.md](../docs/FLOW_GUIDE.md) for diagram.
