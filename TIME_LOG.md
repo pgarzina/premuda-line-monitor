@@ -1,8 +1,8 @@
 # Premuda Line Monitor — Effort Log
 
-**Last updated:** 18 November 2026  
+**Last updated:** 19 November 2026  
 **Project start:** 3 November 2026  
-**Stage:** Scheduled TP Line monitor + social publishing TEST setup; no published FB/IG test posts  
+**Stage:** Scheduled TP Line monitor + successful TEST Facebook and Instagram publishing; full monitor E2E pending  
 
 ## Estimated effort so far
 
@@ -40,6 +40,8 @@ When we work on this project together, update this log at a meaningful session b
 | 16–17 Nov 2026 | Approval chain, WordPress draft write, snapshot-based builder, schedule validation and latest export/docs review | **Unknown / not clocked** | User-reported activity | Added for chronology only; do **not** add invented hours to the historical 10–20 h estimate |
 
 | 18 Nov 2026 | FB/IG Meta app setup, business portfolio + TEST assets, System User token, n8n social branch audit and GitHub handoff | **Unknown / not clocked** | User-reported activity | No time added to historical estimated effort; TEST publish not yet performed |
+
+| 18 Nov 2026 (later) | Resolved FB test Page token/session error; published TEST FB notice and TEST Instagram photo | **Unknown / not clocked** | User screenshot confirmation | No invented duration; smoke test passed, full E2E remains pending |
 
 ### How to update totals
 
