@@ -1,5 +1,24 @@
 # Premuda Line Monitor — MVP & Improvement Backlog
 
+**Current priorities: 19 November 2026.** Facebook and Instagram **TEST publication succeeded** on 18 November. The main production social branch remains `dry_run`. See [next-session](context/next-session.md) for exact continuation and [social-publishing](context/social-publishing.md) for credentials/account history.
+
+## Do next (batch work)
+
+- [x] **TEST Facebook + Instagram posts visibly published** with fake ferry notice and Premuda photo; no Meta authentication rework needed for this smoke test.
+- [ ] Inspect/export the working separate TEST publisher workflow (no repeated publishing during inspection).
+- [ ] Create **isolated full-monitor E2E TEST copy** using manual trigger and source fixture, TEST data tables, TEST social assets, Gmail approval; no production WP write, schedule, or database writes.
+- [ ] Test approve/reject, new/updated/duplicate/removed/unrelated notices; inspect actual FB/IG captions, result IDs and side effects.
+- [ ] Address **minimal partial-publication recovery** and source freshness before unattended production social output; upstream event dedupe already exists.
+- [ ] Replace temporary IG photo with **one** branded generic notice template; polish FB preview if useful.
+- [ ] Confirm FB Page token stability/expiry and outstanding rotation of previously exposed third-party Page tokens.
+- [ ] Verify WordPress page 1569 visibility/status and the active n8n production version before any go-live switch.
+
+**Later:** Jadrolinija, Viber, broad analytics and sophisticated retry/monitoring infrastructure. User explicitly prefers fast, consolidated implementation steps without overengineering.
+
+---
+
+## Prior backlog entries (historical)
+
 **Last updated:** 18 November 2026
 **Active workstream:** Isolated Facebook/Instagram publishing smoke test. Read [current handoff](context/next-session.md) and [Meta test setup](context/social-publishing.md) before acting. Older sections below describe historical checkpoints and should **not** override this list.
 
