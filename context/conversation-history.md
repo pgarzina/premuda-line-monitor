@@ -70,3 +70,12 @@ This is an operational summary of work completed together, **not a verbatim expo
 - Next plan: separate manually triggered `Premuda Social Publisher TEST` workflow, mock approved event with obvious TEST caption, use TEST credentials/IDs, verify exported configuration **before** real posting to TEST feeds; then separate full E2E mock monitor with isolated Data Tables and no production WordPress writes.
 
 **Fresh handoff:** [next-session.md](next-session.md), [social publishing](social-publishing.md).
+
+## November 18–19, 2026 — Social publishing TEST smoke test passed
+
+- In a separate TEST publishing attempt, `Publish FB Post` first failed with `Authorization failed — Error validating access token: The session is invalid because the user logged out`. The configured URL was the correct TEST endpoint: `https://graph.facebook.com/v27.0/1417921358073660/feed`. The exact token-refresh action was not documented.
+- After resolving the Facebook credentials, the user supplied screenshots of **both published TEST posts**: (1) Facebook **Premuda Monitor TEST** shows a clearly fake TP Line 9401 notice, the source status URL, and hashtags; Facebook preview has a large empty image area, cosmetic only. (2) Instagram **@premuda.monitor.test** shows a Premuda aerial/harbour photo post on the profile grid (caption not visible in screenshot). Both **TEST social publish operations PASSED**.
+- This success is **not** a demonstrated end-to-end source HTML → Jev → event dedupe → Gmail approval → both networks run. Latest reviewed main monitor export remains the 18 Nov 40-node `Premuda - Line Status Monitor (5)(1).json`, with `publishMode:'dry_run'` in production. No post IDs or TEST workflow export were supplied.
+- Next: export/review the actual successful TEST publishing workflow **without rerunning posts**, then clone the complete monitor into a manual-only fixture-backed TEST workflow using isolated TEST tables and no production WordPress updates. Test approval/rejection, added/updated/duplicate/removed events, and decide minimal per-platform retry tracking before production activation.
+
+**Current actionable handoff:** [next-session.md](next-session.md).
