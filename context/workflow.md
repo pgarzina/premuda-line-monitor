@@ -1,6 +1,8 @@
-# Current n8n workflow reference — 18 November 2026
+# Current n8n workflow reference — 18 November 2026 (social TEST result noted 19 Nov)
 
 **Source:** user-uploaded `Premuda - Line Status Monitor (5)(1).json` (latest supplied static export); **40 nodes**, `active:true`, one **30-minute** Schedule interval, `timezone: Europe/Zagreb`, **no pinData**, no disabled nodes. This describes the *export*, not an independently queried live/published n8n revision. **No raw export committed.**
+
+> **TEST publishing outcome (18 Nov):** A separate TEST flow succeeded in creating a Facebook TEST Page post and Instagram TEST photo post (user screenshots). **No updated export of the TEST flow** is available; this source reference still describes the main production workflow, with social publishing guarded by `dry_run`. Do not infer that the upstream Gmail/dedupe branches were included in the successful TEST run.
 
 **Product behavior:** WordPress status page reflects additions, changes and removals of relevant source notices. **Social only** for new/updated confirmed TP Line 9401 cancellation/interruption events with Gmail approval. Preserve Jev route name **`NOTICE_REMOVED`**; never announce restoration just because a notice disappeared.
 
