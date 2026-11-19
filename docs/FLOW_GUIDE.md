@@ -50,7 +50,7 @@ flowchart TD
 
 **Intent:** WordPress mirrors current relevant notices independently of social approval. Gmail approval controls **social** only. Removed notices go to WP, **not** social. A mock HTTP node exists but is disconnected from the live path.
 
-## 2. Social publishing smoke-test boundary
+## 2. Social publishing smoke-test boundary — passed on TEST accounts
 
 ```mermaid
 flowchart TD
@@ -62,7 +62,7 @@ flowchart TD
   IG --> IGR["Create container → Wait 20 seconds → Check FINISHED → Publish"]
 ```
 
-**Do not copy** schedule, `premuda_line_state`, `premuda_line_announcements`, Gmail approval or WP writer into the smoke-test workflow. No actual test posts have been made yet. TEST posts will be publicly visible on the TEST profiles. Only after smoke test: use **separate test Data Tables** for full E2E detection/approval simulations.
+**Do not copy** schedule, `premuda_line_state`, `premuda_line_announcements`, Gmail approval or WP writer into the smoke-test workflow. **18 Nov TEST smoke test PASSED:** user-supplied screenshots show a public Facebook TEST notice post with text and a Premuda photo on the Instagram TEST profile. The actual TEST n8n export has not been shared, so this diagram represents the intended smoke-test structure, not an audited TEST export. **Next:** use isolated test Data Tables and fake HTML for the full source→approval→publishing E2E test. Do not re-run posts unnecessarily.
 
 ## 3. Guardrails
 
