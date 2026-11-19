@@ -1,5 +1,24 @@
 # Premuda Line Monitor — MVP Delivery Plan
 
+**Checkpoint: 19 November 2026.** **Both social TEST publishing smoke tests passed** (screenshots of FB TEST Page post and IG TEST photo on 18 November). The basic FB and IG publish operations are now verified on separate TEST accounts, not on the real Premuda accounts. The **full source→dedupe→Gmail approval→social** process is still untested as one end-to-end execution. Production `Build Social Post` stays `publishMode:'dry_run'`. The latest main-monitor export is the 18 November 40-node `Premuda - Line Status Monitor (5)(1).json`; no updated main n8n export has been inspected since.
+
+## Active launch plan — supersedes older checkpoints
+
+- [x] Separate FB TEST Page `1417921358073660` and IG TEST `17841459939870477` connected in the correct portfolio.
+- [x] Instagram TEST read access using Employee System User `Premuda n8n TEST`; Unified Login issue worked around without redoing production setup.
+- [x] **Public TEST feed publishing on both platforms** with mock notice/photo; Facebook rendered test caption and status URL, Instagram profile grid displayed a post. No actual post IDs, API response JSON or IG caption screenshot were provided.
+- [ ] Export/review the **working TEST publisher workflow** to preserve verified current node values and credentials without re-running POSTs.
+- [ ] Clone **full monitor** into a manual-only TEST workflow, using mocked TP Line HTML, isolated TEST snapshot + announcement tables, TEST Meta IDs/credentials, Gmail approval and no production WordPress writes/schedule.
+- [ ] In full TEST: new cancellation/approve; unchanged/duplicate; changed/approve; rejected; `NOTICE_REMOVED`; unrelated route. Avoid blind retries after actual TEST posts.
+- [ ] Before real social launch: minimal per-platform post result/failure reconciliation (event-key dedupe alone is not publishing idempotency), approval freshness handling, TEST/production asset audit, FB Page token lifecycle, final one-image template, WordPress status verification.
+- [ ] Confirm previously exposed Page tokens have been revoked/rotated; keep all secrets out of repo.
+
+**Workflow boundaries:** `NOTICE_REMOVED` → WordPress mirror only, **no social post**; only new/updated interruption with Gmail approval may publish. No inference of resumed sailing. Continue from [next-session.md](context/next-session.md) and [social-publishing.md](context/social-publishing.md). Keep steps grouped and avoid overengineering.
+
+---
+
+## Earlier checkpoints (historical; superseded by 19 Nov status)
+
 **Last reviewed:** 18 November 2026
 **Active phase:** TP Line monitoring/WordPress sync + **isolated FB/IG TEST publishing validation**, not public social launch.
 **Canonical fast handoff:** [context/next-session.md](context/next-session.md) · [social publishing details](context/social-publishing.md).
