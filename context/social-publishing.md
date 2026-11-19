@@ -1,79 +1,80 @@
-# Social publishing — Facebook & Instagram (18 November 2026)
+# Social publishing — Facebook & Instagram
 
-> **Checkpoint:** Account/API access works for the test Instagram account; Facebook TEST Page access is visible in Graph API Explorer. **No public test post has been executed yet** and no isolated n8n social smoke-test workflow has been confirmed created. The existing main monitor has a social branch but is hard-coded to `dry_run`.
+**Latest checkpoint:** 19 November 2026. **TEST Facebook and TEST Instagram posts successfully published on 18 November 2026.** The user showed the resulting posts in each TEST account. **The full TP Line detection→Gmail approval→social flow is not yet tested end to end.**
 
-## Goal and scope
+## Publishing policy
 
-Publish **only new or materially updated TP Line 9401 cancellation/interruption notices**, and only **after Gmail approval**. Do **not** post for `NOTICE_REMOVED` or `NO_RELEVANT_CHANGE`; disappearance of an announcement does not prove sailing resumed. One reusable static image template + dynamic Croatian caption is enough for MVP. This is not a general social-media scheduler.
+- **Only** new or materially updated TP Line 9401 interruption/cancellation notices get proposed as social posts, **after Gmail approval**.
+- **Do not social-post** `NOTICE_REMOVED`, `NO_RELEVANT_CHANGE` or `NEEDS_REVIEW`; disappearance of an operator notice is not confirmation of service restoration.
+- **One generic static image** with the notice details in a dynamic Croatian caption for both channels. Temporary photo until the final branded notice template is ready.
+- Keep the **production** `Build Social Post.publishMode:'dry_run'` until full E2E testing and a deliberate launch decision. The test workflow is separate.
 
-## Meta resources and separation
+## TEST vs production account map
 
-| Resource | Production | Isolated TEST |
+| Resource | TEST | Production |
 |---|---|---|
-| Facebook Page | Premuda.hr – Otok Premuda, `940640762465985` | **Premuda Monitor TEST**, `1417921358073660` |
-| Instagram professional account | `@premuda.hr`, `17841480228342502` | **`@premuda.monitor.test`**, `17841459939870477` |
-| Meta business portfolio | `Island Premuda \| Otok Premuda` (ID `2132768157493301`) | Same portfolio, separate business assets |
-| Facebook API app | `Premuda Line Monitor` | Reuse app with TEST Page token |
-| Instagram API app | `Premuda Social Publisher` | Reuse app with TEST System User token |
-| n8n Bearer credential | `Meta - Premuda Facebook`; `Meta - Premuda Instagram.` | `Meta - Premuda Facebook TEST` (verify stored token); `Meta - Premuda Instagram TEST` (verified working) |
+| Facebook Page | **Premuda Monitor TEST**, `1417921358073660` | Premuda.hr – Otok Premuda, `940640762465985` |
+| Instagram | **@premuda.monitor.test**, `17841459939870477` | @premuda.hr, `17841480228342502` |
+| Business portfolio | `Island Premuda \| Otok Premuda`, ID `2132768157493301` | Same portfolio, different assets |
+| FB Meta app | `Premuda Line Monitor` | Same app |
+| IG Meta app | `Premuda Social Publisher` | Same app |
+| n8n Facebook credential | `Meta - Premuda Facebook TEST` | `Meta - Premuda Facebook` |
+| n8n Instagram credential | `Meta - Premuda Instagram TEST` | `Meta - Premuda Instagram.` |
 
-**Portfolio identity gotcha:** Another portfolio named `Premuda.hr` also exists. The connected social assets above belong to **`Island Premuda | Otok Premuda`**. When Meta says an Instagram identity cannot access Settings, switch browser/session back to the personal Facebook profile with portfolio Full control. Use separate browser profiles/incognito for Instagram authorization if needed.
+**Account distinction:** a *second* business portfolio named `Premuda.hr` exists; it is NOT the one containing the above assets. Open Meta Business Settings using the personal Facebook profile with full portfolio control, not the Instagram identity. Browser sessions can confuse authorization.
 
-### What has been verified
+### Successful publishing evidence — 18 Nov
 
-- Facebook Graph API Explorer with `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` (and, in a troubleshooting run, `business_management`) returned both Premuda Pages in `GET /me/accounts?fields=id,name,tasks`. TEST Page includes `MANAGE` and `CREATE_CONTENT`.
-- TEST Instagram is a professional account, owned in the correct portfolio and linked to the **Premuda Monitor TEST** Facebook Page.
-- **Unified Login issue:** generated tokens appeared valid and correct-looking, yet `GET /me/assigned_instagram_accounts` sometimes returned `data: []`, or the production IG ID, and a direct GET on the TEST IG user failed. Repeated token generation did not reliably solve this.
-- Created explicit portfolio **System User `Premuda n8n TEST`** (Employee access, ID `61596787807342`). Assigned `Premuda Social Publisher` (Full access) and `@premuda.monitor.test` (Content). A System User token stored in `Meta - Premuda Instagram TEST` **successfully returned**:
-  ```json
-  {"id":"17841459939870477","username":"premuda.monitor.test"}
-  ```
-  from `GET https://graph.facebook.com/v27.0/17841459939870477?fields=id,username`. This is a **read-only authentication check**, not an Instagram publish proof.
-- For production IG, the previously verified create-media-container -> `FINISHED` status flow worked with a test photo, **without** calling `media_publish`. No real production feed post was sent.
-- The tested IG image URL was `https://premuda.hr/wp-content/uploads/2026/11/20260817_195129.jpg`, **temporary** until the branded image is finalized.
+1. **Instagram**: TEST profile `@premuda.monitor.test` visibly contains a new Premuda aerial/harbour photo in the grid. User confirmed that the post was published. The screenshot did not display the IG caption or Meta API media ID, so these specific details are not independently evidenced by the image.
+2. **Facebook**: TEST Page **Premuda Monitor TEST** visibly contains a new public post with heading `TEST - OBAVIJEST O PLOVIDBI – LINIJA 9401`, text `TEST – NIJE STVARNA OBAVIJEST. Provjera automatske objave na testnim društvenim mrežama.`, the actual `https://premuda.hr/stanje-linija/` link and hashtags. The Facebook link preview shows a large blank image area; cosmetic improvement candidate, not a publish failure.
+3. **Facebook login error along the way:** first `Publish FB Post` attempt returned `Authorization failed ... session is invalid because the user logged out`, though POST URL `https://graph.facebook.com/v27.0/1417921358073660/feed` was correct. Subsequent screenshots confirm posting succeeded. The exact credential refresh/rotation, expiration and publish response body have not been supplied, so **do not assert a permanent FB token**.
+4. TEST social smoke test therefore **PASS** for both channels. **Not proof** that the main monitor's Jev, event storage, deduplication, Gmail approval, WordPress update and publication all executed in one end-to-end run.
 
-### Security and token handling
+### Authentication history (don't repeat unless broken)
 
-Never commit access tokens, authorization responses, credentials, secrets, live n8n exports, webhook IDs, private approver addresses or logs. Tokens are managed in **n8n Credentials** and scoped to `graph.facebook.com`. Separate production/TEST credentials are mandatory; do not reuse a production token in test publishing nodes.
+- The FB TEST Page appeared in Graph API Explorer `/me/accounts?fields=id,name,tasks` with `MANAGE` and `CREATE_CONTENT`.
+- Instagram TEST account is a professional account, owned by the correct portfolio and linked to the TEST Facebook Page.
+- Instagram Unified Login often yielded valid-looking but unusable tokens: `GET /me/assigned_instagram_accounts` gave `data:[]` or the production IG user; direct TEST user GET initially failed.
+- Resolved using **Employee System User `Premuda n8n TEST`**, ID `61596787807342`, assigned `Premuda Social Publisher` app access and `@premuda.monitor.test` Content access. Its token in `Meta - Premuda Instagram TEST` successfully retrieved `{"id":"17841459939870477","username":"premuda.monitor.test"}` via `GET /v27.0/17841459939870477?fields=id,username`; TEST post subsequently appeared.
+- Production Instagram earlier passed `POST /17841480228342502/media` → container status `FINISHED` **without** `media_publish`. No production test feed post was intentionally made.
 
-**Follow-up:** Three Facebook Page access tokens were inadvertently included in a chat message during Graph API Explorer troubleshooting. Treat those credentials as compromised: verify revocation/rotation for the affected Pages and replace any affected n8n credentials. The conversation does not confirm that all exposed credentials were invalidated. Do not copy the token strings into GitHub.
+## Main n8n monitor — 18 Nov static export
 
-## Main n8n monitor — social branch (static export 18 Nov)
-
-Current reference export: `Premuda - Line Status Monitor (5)(1).json`, **40 nodes**, exported `active:true`, 30-minute Schedule Trigger, no pins or disabled nodes. The export is a local reference **not committed to Git**.
+Most recent reviewed production export: `Premuda - Line Status Monitor (5)(1).json`, **40 nodes**, one 30-minute schedule, exported `active:true`, no pins or disabled nodes. **No newer main-monitor export has been reviewed.**
 
 ```text
-Prepare Approval Candidates -> Approve Premuda Notice (Gmail)
-  -> Save Approval Decision -> Approved for Social? (true)
-  -> Build Social Post [eventKey, caption, imageUrl, publishMode:'dry_run']
+Event detection / existing dedupe / batch verification
+  -> WP mirror + new-event Gmail approval
+  -> Save Approval Decision -> Approved for Social?
+  -> Build Social Post [eventKey, caption, temporary imageUrl, publishMode='dry_run']
   -> Social Publish Enabled?
-       true -> Publish FB Post [PRODUCTION Page ID/credential]
-            -> Create IG Container [PRODUCTION IG ID/credential]
-               -> Wait -> Check IG Container -> IG Container Ready? -> Publish IG Post
-       false -> stop
+       False -> STOP (no publishing)
+       True  -> Publish FB Post (production Page)
+       True  -> Create IG Container (production IG)
+                   -> Wait -> Check IG Container
+                   -> IG Container Ready? (FINISHED) -> Publish IG Post
 ```
 
-The FB and IG nodes are **parallel children of True**, not a sequential FB->IG chain. Because `publishMode` is **hard-coded to `dry_run`**, scheduled operation must not reach either publishing branch. **Do not execute POST nodes individually:** that bypasses the IF safety gate. In the reference export, `Wait` stores `amount:20` **without an explicit unit**; set **Seconds** before testing a cloned live branch. The export may not reflect the latest published n8n version; verify the UI before claiming a deployment state.
+FB/IG branches are **parallel** from the True IF output, not a sequential FB→IG chain. **Never manually execute the production POST nodes**; individual node execution bypasses the dry-run gate. Latest main export's `Wait` node records `amount:20` without unit; explicitly set to **Seconds** when production social activation is planned. We have not inspected an exported TEST workflow; its exact wait setting is unknown.
 
-### Remaining limitation
+### Technical configuration to preserve
 
-Event-level deduplication happens upstream in `premuda_line_announcements`; it does **not** prevent duplicate *social* posts after a partially successful FB/IG request, manual retry or uncertain network response. No post IDs / platform publication states are persisted yet. For a **single supervised smoke test**, execute only once and inspect results; before unattended social publishing, decide on minimal per-platform status tracking or manual recovery.
+- TEST FB: `POST https://graph.facebook.com/v27.0/1417921358073660/feed`, page Bearer credential `Meta - Premuda Facebook TEST`, body `message` and link to status page.
+- TEST IG: `POST https://graph.facebook.com/v27.0/17841459939870477/media` (form-urlencoded `image_url`, `caption`), status check `GET /{container-id}?fields=status_code` until `FINISHED`, then `POST https://graph.facebook.com/v27.0/17841459939870477/media_publish` with `creation_id`. All IG requests use `Meta - Premuda Instagram TEST`.
+- Temporary image used during smoke test: `https://premuda.hr/wp-content/uploads/2026/11/20260817_195129.jpg`.
+- The user's workflow/test screenshot, not an exported TEST workflow JSON, establishes that publishing succeeded. Request an export for any exact-node review.
 
-## Next hands-on batch — isolated publisher smoke test
+## Next — full end-to-end TEST monitor (NOT smoke test again)
 
-1. **Confirm TEST credentials.** IG TEST is proven for read access. Verify Facebook TEST credential actually uses a current token for Page `1417921358073660` (the `me/accounts` listing is not by itself a publish test). The earlier exposed Page tokens must be revoked.
-2. Create a **separate n8n workflow `Premuda Social Publisher TEST`** (manual trigger only). Reuse/copy the social nodes, NOT the production schedule, database writes, WordPress update or Gmail approval. Add an Edit Fields node containing a mock *approved* event with `eventKey` starting `TPLine-9401-`, `status:'interrupted'`, `approvalStatus:'approved'`, a clearly synthetic `announcementText`.
-3. In **this TEST-only workflow**, configure `Build Social Post` with `publishMode:'live'` and prepend **`🧪 TEST — NIJE STVARNA OBAVIJEST`** to the caption. Keep production `Build Social Post` as `dry_run`.
-4. Point FB to `https://graph.facebook.com/v27.0/1417921358073660/feed` and IG media/container/publish to `17841459939870477`, with the corresponding TEST credentials. Wait **20 seconds explicitly**, inspect container `FINISHED` before `media_publish`.
-5. **Export/review the cloned workflow JSON before running a POST.** Redact credentials/identifiers before sharing or committing. Do not send mock notices to any production page/account.
-6. Run **once**; the resulting TEST-account feed posts are public to anyone who visits those accounts (not a private Meta sandbox). Verify Facebook post ID, IG published media ID, captions and TEST marking. Do not rerun successful publish nodes without a deliberate decision.
-7. After smoke test, separately clone the **full monitor** with isolated test Data Tables and fixture input to test detection -> deduplication -> Gmail approval/rejection -> social posts end to end. Never use production WordPress or data tables in that full mock flow.
+1. Export/review **current successful TEST publisher workflow** for exact nodes/credentials/WAIT; do not rerun already successful POST calls just for inspection.
+2. Duplicate the main **TP Line monitor** separately, with **Manual Trigger + mock TP Line HTML**, isolated TEST snapshot/event Data Tables, Gmail approval, TEST publishing IDs and credentials, **no live schedule** and **no production WordPress page writes**. Use a separate WP test/draft page if WP simulation matters.
+3. Test new interruption (approve), changed interruption (approve), no change, unrelated route, repeated notice, rejected approval, and `NOTICE_REMOVED` (no social post) **without double-publishing successful test events**.
+4. Decide minimal per-platform publish-state tracking or explicit supervised recovery for one platform success + one failure. Existing event-key dedupe does **not** give exactly-once FB/IG delivery on manual retries or timeouts. Delayed approvals also require a source-freshness decision.
+5. Replace temporary photo with **one** branded generic notice image and validate final captions/preview before enabling public social output.
 
-**Not yet done:** isolated smoke-test workflow, any live TEST social posts, end-to-end social publication tracking, branded final image, token expiry validation for Facebook, and retry/partial-failure protection.
+## Security and operating constraints
 
-## References
-
-- [Current workflow structure](workflow.md)
-- [Fresh-session handoff](next-session.md)
-- [Testing evidence](testing.md)
-- [Priorities](../BACKLOG.md)
+- During prior Graph API troubleshooting, **three complete Facebook Page access tokens appeared in chat**. Consider them exposed; confirm revocation/rotation for affected Pages and any affected n8n credentials. Not verified as resolved.
+- Secrets stay in n8n Credentials. Never paste tokens into GitHub, docs, screenshots or chat. Do not commit raw n8n exports containing credential/account/webhook metadata. Avoid making a public repository before sanitizing.
+- TEST account posts are **publicly viewable** even with zero followers; use unmistakably TEST-labelled synthetic notices.
+- Continue from [next-session.md](next-session.md), [workflow.md](workflow.md) and [testing.md](testing.md). Work in **consolidated batches** and avoid rebuilding already working authentication.
