@@ -1,5 +1,26 @@
 # Testing — completed and remaining
 
+## Latest verified outcome — 18 November 2026 (documented 19 Nov)
+
+| Scope | Evidence | Result |
+|---|---|---|
+| **Facebook TEST publish** | User screenshot of **Premuda Monitor TEST** Page newly displaying the ferry TEST notice, link and hashtags | **PASS** (test page only) |
+| **Instagram TEST publish** | User screenshot of **@premuda.monitor.test** profile with newly visible Premuda photo post | **PASS** (test profile only) |
+| Initial Facebook POST attempt | n8n showed `Authorization failed ... session is invalid because the user logged out` using correct TEST Page URL | **FAILED initially; later successful post confirmed**. Token refresh/expiry method not independently supplied |
+| IG TEST read/auth | Previously verified direct account `?fields=id,username` using assigned System User token | **PASS** |
+| Main production social gate | Latest 18 Nov main JSON shows `Build Social Post.publishMode='dry_run'` and FB/IG on True only | **STRUCTURAL PASS**, production social not run |
+| Full end-to-end mock source → dedupe → Gmail → both social posts | No such combined run supplied | **NOT TESTED** |
+| Publish IDs, exact IG caption, duplicate retry / partial-success recovery | Not shown in supplied screenshots | **NOT VERIFIED** |
+| WordPress page 1569 actual publication visibility and current deployed n8n revision | Not checked directly in current session | **NOT VERIFIED** |
+
+**Significance:** The basic Meta publishing calls work against both TEST accounts. This does **not** prove social notifications are correctly triggered from source change events or that partial failures are safe to retry. TEST posts are publicly visible on TEST accounts; never rerun a successful publishing execution by default.
+
+**Next validation:** review the working TEST publisher export without posting; build separate full-monitor TEST (manual trigger, mock TP Line input, isolated DB tables, TEST credentials, Gmail approval; no production WP), and run added/updated/unchanged/duplicate/rejected/removed/irrelevant scenarios. Preserve production `dry_run` until this passes and minimal publishing-state handling is decided. See [next-session](next-session.md) and [social-publishing](social-publishing.md).
+
+---
+
+## Earlier testing logs (historical)
+
 ## Latest evidence — 18 November 2026
 
 **Source of workflow structure:** user-uploaded `Premuda - Line Status Monitor (5)(1).json`: 40 nodes, `active:true`, 30-minute interval, no pins/disabled nodes. This is **not** a live n8n API query. Detailed Meta setup: [social-publishing.md](social-publishing.md).
