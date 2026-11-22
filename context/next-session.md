@@ -1,4 +1,44 @@
-# Next session — checkpoint 19 November 2026
+# Next session — checkpoint 22 November 2026
+
+**START HERE — current authoritative handoff.** E2E publishing to WordPress + TEST Facebook + TEST Instagram **PASSED** with synthetic TP Line 9401 input, and the user subsequently unpinned the HTML node, ran the **live official TP Line source**, and reported that **everything worked as expected**. This is a functional supervised milestone, **not** an unattended production launch or a proof of retry/idempotency. Preserve the three remaining tests for next time. See [testing](testing.md), [social publishing](social-publishing.md), [workflow](workflow.md), [plan](../MVP_PLAN.md) and [backlog](../BACKLOG.md).
+
+## What just worked — 20–22 November
+
+1. **Source extraction / routing:** The n8n `HTML` node extracts `pageText` from TP Line; `AI Extract Notices` outputs structured `previousNotices` and `currentNotices`; Jev `TypeSafe AI1` chooses `CANCELLATION_ADDED_OR_UPDATED`, `NOTICE_REMOVED`, `NO_RELEVANT_CHANGE`, or `NEEDS_REVIEW`. A synthetic Nov 21 notice changing expected resumption 14:00 → 16:00 → 18:30 was tested; a separate Nov 23 mock interruption then passed the full workflow.
+2. **Persistence / WP:** event-key deduplication confirmed `missingCount:0` for an already stored event (`TPLine-9401-21.11.2026-2c21cc57`). Running **Execute step** at `Publish FB Post1` executed only its upstream route, making sibling `Build WordPress Content` and `Create IG Container1` appear skipped. This was **not proven to be broken JavaScript**. Running **Execute workflow** from the main canvas completed the WordPress update as intended.
+3. **Approval / social:** Gmail approval → TEST Facebook feed post and TEST Instagram feed post **PASSED** in one complete mock-source run. User personally observed the WordPress update and both new social posts. The current main n8n wiring includes TEST nodes `Publish FB Post1` and `Create IG Container1` → Wait → Check → `Publish IG Post1`; actual production Meta nodes must remain disconnected during tests.
+4. **Real source:** On 22 Nov, a new TP Line notice was visible in the older workflow. User **unpinned `HTML`**, ran the new complete workflow against the official live source, and confirmed expected behavior end to end. Exact node response IDs / the live notice text were not supplied; avoid inventing them.
+
+## Facebook token incident — resolved for TEST, don't redo setup
+
+- Expired old TEST Facebook token led to `(#100)` missing `pages_read_engagement` and `(#200)` posting permission errors.
+- In Meta Developers app **Premuda Social Publisher**, `pages_manage_posts`, `pages_read_engagement`, `pages_show_list` are enabled for testing. Employee System User `Premuda n8n TEST` has full TEST Page tasks including `MANAGE` and `CREATE_CONTENT`.
+- Newly generated **System User token** queried `GET /me/accounts?fields=id,name,access_token` successfully; result for TEST Facebook Page `1417921358073660` included a **Page Access Token**. The Meta debugger confirmed its **Type: Page**. Use **that Page token** in n8n credential `Meta - Premuda Facebook TEST`, not the System User token. Subsequent FB publish succeeded. Never put token values in docs/chat.
+- Instagram TEST is `@premuda.monitor.test` ID `17841459939870477`. Production FB/IG IDs are `940640762465985` / `17841480228342502`. Do not confuse them.
+
+## Next session — exactly three supervised tests, in order
+
+1. **Unchanged live notice / dedupe.** With official HTML unpinned, run **Execute workflow** (not an individual node). If source has not changed, `Has Page Changed?` should be false and **no** new row, Gmail approval, WP rewrite or FB/IG post. If the live source did change, record that this is *not* an unchanged-input test and test against a controlled fixture instead.
+2. **`NOTICE_REMOVED`.** When the official operator removes a notice, verify Jev routes to `NOTICE_REMOVED`, WordPress content is refreshed from current source, snapshot advances after WP success and **no** Gmail/social post is emitted. If using simulated removals, first isolate/backup live snapshot and WP content, disable the schedule, use conspicuous TEST content and restore everything afterward. Do not publish a fabricated service-resumption claim.
+3. **New notice after removal.** A genuinely new or controlled unique interruption should insert one event, prompt one Gmail approval and (when approved) update WP and post to TEST FB/IG once. **Do not blindly replay a successful publish**. Verify account IDs, caption, photo and publishing results. Reconcile any partial FB/IG success manually.
+
+## After tests — go-live gate, not done automatically
+
+- Verify **what is currently active** in n8n and schedule (30-minute trigger may have been disabled for manual tests); unpin all mock HTML; confirm live official URL, source HTML and snapshot state.
+- Confirm WP page **1569** publication/visibility (not being in site navigation does not make the URL private). Restore normal content after any synthetic tests.
+- Keep only TEST credentials/IDs connected until deliberate production approval; do **not** infer production `dry_run` from older exports. Check actual current `Build Social Post.publishMode`, `Social Publish Enabled?` and connected branches in n8n. Preserve Gmail review.
+- Check FB Page token validity/expiry, any exposed tokens' rotation, IG wait unit in Seconds, pending Gmail approvals and errored executions. Event dedupe **does not** guarantee per-platform idempotency after partial publish.
+- Current n8n JSON **after these tests has not been uploaded/reviewed/committed**. The repository describes observed behavior and past exports; it is **not an up-to-date workflow export**.
+- User will manually edit/update existing FB and IG notices now. Keep changes to post editing separate from the monitor's current automatic new-post flow.
+- **Optional future Stories enhancement:** IG Business Stories via a separate `media_type=STORIES` container/publish path; FB Page photo/video Story APIs via separate endpoints. API publishing a feed post does **not** provide a reliable one-flag “also share to Story” option. Design a dedicated vertical Story image and one approval covering up to four publish attempts only after the three tests; see [social publishing](social-publishing.md).
+
+## Operating rules
+
+Use full **Execute workflow**, never an individual FB node, for E2E; individual node execution does not exercise parallel IG/WP branches. Use one checkpoint at a time and avoid overengineering. No real-person/social credentials or unsanitized exports in Git. TEST accounts are publicly viewable; label mock notices. No automatic claims of normal service when operator notices disappear.
+
+---
+
+## Previous handoff — 19 November 2026 (historical, superseded above)
 
 **Start here:** [Social publishing runbook](social-publishing.md) · [Current main n8n workflow](workflow.md) · [MVP plan](../MVP_PLAN.md) · [Backlog](../BACKLOG.md). Historical handoffs are [archived](next-session-archive-2026-11-17.md).
 
