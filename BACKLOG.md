@@ -1,5 +1,24 @@
 # Premuda Line Monitor — MVP & Improvement Backlog
 
+**Current priorities: 22 November 2026.** Both synthetic **full E2E** and a user-reported **live TP Line E2E** worked with WP, approval and TEST FB/IG; no more basic Meta credential setup required. The three remaining tests are the next work, **not** a reimplementation of a separate test publisher. [Next-session](context/next-session.md).
+
+## Next — three grouped tests
+
+- [x] Fix Facebook TEST token: generate System User token with `pages_manage_posts`, `pages_read_engagement`, `pages_show_list`, retrieve and use **Page** token; TEST FB publishing successful.
+- [x] Run **full** n8n canvas workflow with fresh synthetic notice, Gmail approval, WordPress update, TEST FB/IG feed posts. Verified.
+- [x] Unpin `HTML` and run new complete workflow against actual TP Line announcement. User reported success.
+- [ ] Test **unchanged source** → no duplicate event/email/WP/social.
+- [ ] Test **`NOTICE_REMOVED`** → WordPress-only update, never announce restoration.
+- [ ] Test **fresh notice after removal** → one new approved event and WP+TEST FB/IG posts.
+- [ ] Review latest n8n export/activation, snapshot, WordPress page 1569 visibility, any pinned data, schedule, Meta account isolation, and normal social safety gate before real public rollout.
+- [ ] Minimal supervised FB/IG partial-failure recovery, token security/rotation, pending approval reconciliation; upstream event-key dedupe is not per-platform post idempotency.
+- [ ] **Optional post-MVP:** automatically publish IG Story + FB Story in addition to feed, as **two extra independent Meta API requests**, using one approval and a 9:16 graphic. Research: [social-publishing](context/social-publishing.md). No Stories added yet.
+- [ ] Final branded image / better FB link preview; Jadrolinija/Viber later.
+
+---
+
+## Previous backlog status — through 19 November (historical)
+
 **Current priorities: 19 November 2026.** Facebook and Instagram **TEST publication succeeded** on 18 November. The main production social branch remains `dry_run`. See [next-session](context/next-session.md) for exact continuation and [social-publishing](context/social-publishing.md) for credentials/account history.
 
 ## Do next (batch work)
