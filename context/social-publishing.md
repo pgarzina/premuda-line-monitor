@@ -1,5 +1,32 @@
 # Social publishing — Facebook & Instagram
 
+**Current checkpoint (22 Nov 2026):** complete n8n **Execute workflow** from mock source through event persistence, WordPress page update, Gmail approval, **TEST Facebook feed** and **TEST Instagram feed** succeeded. On 22 Nov, the user also unpinned HTML and reported a successful end-to-end run using a real TP Line notice. Older 19 Nov sections below describe pre-E2E smoke tests and must not be mistaken for the present state. Current n8n JSON after the test has not been exported.
+
+## Live-tested operation — preserve
+
+- FB TEST Page `1417921358073660`, `Publish FB Post1` uses n8n `Meta - Premuda Facebook TEST` and a **Page-type** Access Token from `GET /me/accounts?fields=id,name,access_token`. To refresh: generate System User token in app **Premuda Social Publisher** with `pages_manage_posts`, `pages_read_engagement`, `pages_show_list`; query /me/accounts; copy the TEST Page's `data[0].access_token` into the TEST Facebook credential. The System User token itself is **not** the Page token. PAGE tasks include `CREATE_CONTENT` and `MANAGE`. Current token works for TEST publishing; expiry/rotation remains a later operational verification.
+- IG TEST account `17841459939870477`, n8n `Meta - Premuda Instagram TEST`, `Create IG Container1` → wait/readiness → `Publish IG Post1`. The user saw the actual new IG feed post.
+- Both platform nodes are sibling branches from `Social Publish Enabled?` (True); executing **one node** (FB) **does not run** its sibling IG branch or the independent WP branch. E2E = **Execute workflow** on canvas. If the social event already exists in `premuda_line_announcements`, `Prepare Approval Candidates` may intentionally return nothing; upstream event dedupe does not retry a failed single-platform publish.
+- Mock notices must say TEST/SIMULACIJA, TEST social posts are publicly accessible, and actual Premuda FB/IG accounts must not receive mock output. Keep `NOTICE_REMOVED` WP-only and retain Gmail approval.
+- Source output is `HTML` `pageText`. The test page used to validate WP is page ID `1569` and is publicly reachable by direct URL, even if absent from navigation.
+
+## Research — can we publish a feed post AND a Story automatically?
+
+**Yes, but as separate API publishing operations; not a single “also share this feed post to Story” flag in the Graph API.** App UI and Meta Business Suite may offer sharing or cross-posting choices, but those controls do not imply an equivalent feed-publish API parameter. Treat feed and Story as **distinct outputs** in n8n, with independent success/failure handling. `No automatic Stories nodes have been added.`
+
+| Platform | Supported approach | Important constraint |
+|---|---|---|
+| **Instagram Business** | Create a new media container `POST /{ig-user-id}/media` with `media_type=STORIES` and `image_url` (or `video_url`), then `POST /{ig-user-id}/media_publish` with the Story container's `creation_id`. | Stories via Facebook Login publishing API are **Business-only** (not Creator/personal); check TEST/prod account type. An IG feed post container cannot simply be reused as a Story. Story-specific layout should encode headline/dates visibly in the image; do not rely on feed caption/stickers/links. |
+| **Facebook Page** | For a **photo Story**, `POST /{page-id}/photos` with `published=false` and image URL, then `POST /{page-id}/photo_stories` with the resulting `photo_id`. For video, use `/{page-id}/video_stories` upload phases. | Use Page Access Token and publishing tasks/scopes; Story asset needs its **own unpublished photo** (not the already published feed photo ID). No simple supported API flag makes an existing `/{page-id}/feed` post automatically appear as a Page Story. |
+
+**Recommendation:** *After* the three remaining core tests, if Stories are wanted, branch after the **same Gmail approval** and publish (1) FB feed, (2) IG feed, (3) FB photo Story and (4) IG Story. Start on TEST pages with a **single 9:16 story artwork** for both, showing “Stanje linije 9401”, explicit disruption details and **premuda.hr/stanje-linija/**; captions/link stickers may not be supported through the automated Story APIs. Don't automatically repost every trivial update or bypass manual approval. Assess per-destination errors before production rollout.
+
+Useful references: Meta Instagram API publishing (https://www.postman.com/meta/instagram/documentation/6yqw8pt/instagram-api), Facebook Page photos (https://developers.facebook.com/docs/graph-api/reference/page/photos/), Facebook Page Feed (https://developers.facebook.com/docs/graph-api/reference/page/feed/), and Facebook Story technical explanation (https://easycoexistence.com/docs/facebook/stories-api).
+
+---
+
+## Prior documentation — 19 November 2026 and earlier (historical)
+
 **Latest checkpoint:** 19 November 2026. **TEST Facebook and TEST Instagram posts successfully published on 18 November 2026.** The user showed the resulting posts in each TEST account. **The full TP Line detection→Gmail approval→social flow is not yet tested end to end.**
 
 ## Publishing policy
