@@ -1,5 +1,22 @@
 # Premuda Line Monitor — MVP Delivery Plan
 
+**Checkpoint: 22 November 2026. Full supervised E2E PASS** for synthetic notice (WP + Gmail + TEST FB/IG), followed by a **user-confirmed successful live TP Line source E2E** after unpinning HTML. This supersedes the 19 Nov smoke-test-only checkpoint. **Production/unattended social is not certified or enabled by this documentation**; current exported n8n settings have not been reviewed following the test. [Next-session handoff](context/next-session.md).
+
+## Next session — 3 tests before release decision
+
+- [x] Full manual synthetic notice: extraction, routing, missing-event persistence, WordPress page 1569 update, Gmail approval, TEST FB post, TEST IG post.
+- [x] Full manual live operator notice: HTML unpinned; user reported expected end-to-end results.
+- [ ] **1 — Unchanged live input:** no duplicate row/approval/FB/IG; no unnecessary WP update.
+- [ ] **2 — `NOTICE_REMOVED`:** WP reflects latest operator notices, no Gmail/social, no implied service restoration. Only mock after snapshot/WP backup, controlled schedule and obvious test labeling.
+- [ ] **3 — New interruption after removal:** fresh event and approval, WP + TEST FB/IG exactly once; verify all outputs.
+- [ ] Pre-go-live audit: actual live n8n revision/schedule, source unpinned, WP page visibility and restored content, TEST vs production accounts, credentials/tokens/rotation, `dry_run` or safety gate, pending approvals, per-channel partial publish recovery.
+- [ ] Optional **Story publishing** feasibility validated (both platforms have separate Story APIs), design/test later using same approval and vertical image; not a required launch blocker.
+- [ ] Future: branded creative, Viber, Jadrolinija. No unnecessary infrastructure.
+
+---
+
+## Earlier 19 Nov plan — historical
+
 **Checkpoint: 19 November 2026.** **Both social TEST publishing smoke tests passed** (screenshots of FB TEST Page post and IG TEST photo on 18 November). The basic FB and IG publish operations are now verified on separate TEST accounts, not on the real Premuda accounts. The **full source→dedupe→Gmail approval→social** process is still untested as one end-to-end execution. Production `Build Social Post` stays `publishMode:'dry_run'`. The latest main-monitor export is the 18 November 40-node `Premuda - Line Status Monitor (5)(1).json`; no updated main n8n export has been inspected since.
 
 ## Active launch plan — supersedes older checkpoints
