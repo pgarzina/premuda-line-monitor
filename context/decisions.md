@@ -70,3 +70,12 @@ The Unified Login path repeatedly produced valid-looking tokens but returned `GE
 ## ADR-017 — TEST posts prove Meta publishing, not full monitor integration (19 Nov 2026)
 
 On 18 Nov the user successfully published a mock 9401 notice to Facebook **Premuda Monitor TEST** (with visible text/link/hashtags) and a Premuda photo to Instagram **@premuda.monitor.test**. Screenshots substantiate both TEST feed posts, **not** the exact IG caption, publication IDs or the complete source-detection/approval sequence. The initial FB POST failed from a logged-out-user token; the user later showed a successful post, so the correct TEST Page URL is established but the token's long-term lifecycle is not verified. Preserve the production `dry_run` guard; **do not repeat basic Meta setup**. Next implement/test an isolated full-monitor E2E copy with mock TP Line notices and TEST-only Data Tables/Meta assets, and choose minimal handling for partially successful social requests. Do not add another upstream event-deduplication pipeline.
+
+
+## ADR-018 — First completed E2E monitor tests and manual execution semantics (22 Nov 2026)
+
+User verified a complete new synthetic-notice run by clicking n8n **Execute workflow** from the main canvas: source extraction/classification, storage, WP update to page 1569, Gmail approval, FB TEST and IG TEST publishing. Next the user unpinned HTML and reported success against a **real TP Line announcement**. Earlier failures to execute `Build WordPress Content` or `Create IG Container1` occurred when the user clicked **Execute step** on `Publish FB Post1`, which intentionally scopes to upstream requirements and excludes sibling branches; do not redesign the WP JS or duplicate n8n branches based on that symptom. Keep current build guarded; don't autoactivate production.
+
+## ADR-019 — Optional social Stories are separate publishing destinations (22 Nov 2026)
+
+Both Instagram Business and Facebook Page support API Story publishing, but feed publication cannot be assumed to automatically share to Story via a one-click-like API flag. If implemented, reuse **one existing approval** and add **separate FB Story and IG Story operations** with a 9:16 graphic carrying the notice details. No new Story nodes, credentials or automatic publishing were implemented this session. Verify story eligibility, image formats, API behavior and per-channel failure recovery in TEST before launch. No automatic confirmed-resumption stories.
