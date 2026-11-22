@@ -1,5 +1,19 @@
 # Project conversation chronology (reconstructed)
 
+## November 20–22, 2026 — Full social integration, token fix, live-source E2E
+
+- TEST Facebook's old bearer token expired. Meta returned missing `pages_read_engagement` and `(#200)` posting permission errors. In `Premuda Social Publisher`, enabled `pages_manage_posts`, `pages_read_engagement`, `pages_show_list` for testing; System User `Premuda n8n TEST` with TEST Page `CREATE_CONTENT` queried `/me/accounts?fields=id,name,access_token`. A separate **Page-type** token for TEST Page `1417921358073660` was verified with Access Token Debugger and used in `Meta - Premuda Facebook TEST`. TEST Facebook publishing then worked.
+- Continued with pinned `HTML` node output `[{"pageText":"STANJE LINIJA..."}]`. Synthetic 21 Nov 9401 interruption expected-resumption times 14:00, 16:00, 18:30 exercised versioning. An existing event key `TPLine-9401-21.11.2026-2c21cc57` correctly returned `missingCount:0`.
+- When user clicked **Execute step** on `Publish FB Post1`, upstream FB successfully posted, but `Build WordPress Content` and `Create IG Container1` stayed unexecuted: **scoped individual node run**, not demonstrated routing/code defects.
+- User next used main-canvas **Execute workflow** with a new synthetic 23 Nov notice and reported WordPress status page updated and new TEST FB/IG feed posts, after Gmail approval. **First full supervised mock-source E2E PASS.**
+- On 22 Nov, user learned an actual new TP Line notice had arrived in old workflow, unpinned new workflow's `HTML`, executed on official operator source and confirmed *everything worked as expected*; **live-source E2E PASS (user-reported)**.
+- Three untested next scenarios: unchanged notice, `NOTICE_REMOVED` (WordPress only), new interruption after removal (one approved post). User will manually update existing IG/FB posts. Looked into automated Stories on both platforms: feasible via separate Story API calls, not a one-flag feed-post share; parked as optional.
+- No latest post-test n8n export has been provided. Security: never commit raw tokens or unsanitized workflow JSON.
+
+---
+
+## Earlier chronological notes
+
 This is an operational summary of work completed together, **not a verbatim export** of the private chat.
 
 ## November 3, 2026 — Idea and scope
