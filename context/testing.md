@@ -1,5 +1,31 @@
 # Testing — completed and remaining
 
+## Latest verified results — 20–22 November 2026 (supersedes earlier status)
+
+| Test | Evidence reported by user | Result |
+|---|---|---|
+| Synthetic 9401 notice extraction, changed resumption time and event deduplication | Jev returned `CANCELLATION_ADDED_OR_UPDATED`; existing event yielded `missingCount:0`; mock HTML text altered to generate new event | **PASS** for witnessed routes and dedupe |
+| Full manual `Execute workflow` with **new synthetic notice** | User saw WP page updated, new FB TEST post and new IG TEST post, following Gmail approval | **PASS — end-to-end supervised** |
+| Full manual `Execute workflow` with **live TP Line HTML** after unpin | User reported “everything worked as expected” with a real new operator notice | **PASS — user-reported live-source E2E**; individual response IDs and text not supplied |
+| Individual `Execute step` on `Publish FB Post1` | FB published; WP builder and IG container appeared unexecuted despite valid input | **Expected branch scope**, **not evidence** of broken WP code |
+| FB Meta permissions and token type | System User token obtained TEST Page token; debugger showed **Page** type; FB feed publish succeeded | **PASS for TEST publishing** |
+| Unchanged live source, `NOTICE_REMOVED`, new interruption after removal | Not tested in last round | **THREE remaining tests — next session** |
+| Safe partial-success retry, per-platform post ID persistence, production publishing | Not verified | **Open launch risks** |
+
+### Next test order (supervised, no workflow redesign)
+
+1. **Unchanged input:** full Execute workflow with unpinned current HTML and unchanged official source; expect `Has Page Changed? = false` and no new event, Gmail, WP rewrite or social post. If source changed meanwhile, this is not the unchanged case.
+2. **`NOTICE_REMOVED`:** wait for genuine notice withdrawal or safely simulate it only after disabling schedule and backing up/restoring live snapshot/WP state; expect WP update, no Gmail or social, and **no claim that voyages resumed**.
+3. **New interruption after removal:** unique real/test interruption → one new event → Gmail approval → WP/TEST FB/IG. Do not replay already-posted event; explicitly inspect published content, Meta responses and partial errors.
+
+**Execution warning:** Use canvas **Execute workflow**, not node **Execute step**. A single-node execution can show green upstream and publish Facebook while skipping sibling Instagram and WordPress branches.
+
+**Setup checks:** Preserve TEST FB Page `1417921358073660`, TEST IG `17841459939870477`, WordPress page `1569`, unpinned source for live test, schedule controlled manually, and Gmail approval. TEST/social pages are still publicly visible. Latest JSON after success has not been provided, so do not assert production settings from older exports.
+
+---
+
+## Historical test evidence — through 19 November 2026
+
 ## Latest verified outcome — 18 November 2026 (documented 19 Nov)
 
 | Scope | Evidence | Result |
