@@ -1,4 +1,32 @@
-# Current n8n workflow reference — 18 November 2026 (social TEST result noted 19 Nov)
+# Current n8n workflow — operational notes updated 22 November 2026
+
+**Source-of-truth caveat:** The repository contains documentation of the older 18 Nov static export. User subsequently ran a newer **current n8n workflow** and confirmed both synthetic and real-TP-Line **full end-to-end** successes; **no post-test JSON export has been supplied/committed**, so current live node settings/production activation cannot be independently audited here. The technical reference below is historical where its code/nodes differ.
+
+### Observed newer workflow behavior
+```text
+Manual Execute workflow / Schedule Trigger (when enabled)
+ -> Get TP line status -> HTML (pageText; unpin for live)
+ -> Get Previous Snapshot -> Compare Snapshots -> Has Page Changed?
+ -> AI Extract Notices (previousNotices, currentNotices)
+ -> TypeSafe AI1 (Jev route)
+    NO_RELEVANT_CHANGE -> Update Snapshot
+    NOTICE_REMOVED -> Build WordPress Content -> Update a page -> Update Snapshot (no social)
+    NEEDS_REVIEW -> stop/manual review
+    CANCELLATION_ADDED_OR_UPDATED
+      -> Prepare Premuda Event -> Collect -> Find Missing -> Insert missing -> Verify
+      -> Safe to Update Snapshot? -> Build WordPress Content -> Update a page -> Update Snapshot
+      -> Prepare Approval Candidates (new events only) -> Gmail approval
+      -> Save Approval Decision -> Approved for Social? -> Build Social Post -> Social Publish Enabled?
+         true -> Publish FB Post1 (TEST FB Page)
+         true -> Create IG Container1 (TEST IG) -> Wait1 -> Check IG Container1 -> IG Container Ready?1 -> Publish IG Post1
+```
+**Do not confuse** manually executing `Publish FB Post1` with the entire workflow: it runs its upstream dependency route, not parallel WordPress/Instagram. The actual **Execute workflow** on canvas ran both and the user saw all three outputs updated.
+**WP builder uses `AI Extract Notices` structured `output.currentNotices` and `Compare Snapshots` source.** The older version below described direct line parsing and is not current source code.
+**No Stories branch exists yet.** Keep publishing additions behind Gmail and TEST-only endpoints.
+
+---
+
+## Prior workflow export notes — 18 November 2026 (historical)
 
 **Source:** user-uploaded `Premuda - Line Status Monitor (5)(1).json` (latest supplied static export); **40 nodes**, `active:true`, one **30-minute** Schedule interval, `timezone: Europe/Zagreb`, **no pinData**, no disabled nodes. This describes the *export*, not an independently queried live/published n8n revision. **No raw export committed.**
 
