@@ -2,8 +2,7 @@
 
 n8n Cloud workflow for notices affecting **TP Line 9401 / Premuda**. It monitors the operator's [status page](https://www.tp-line.hr/hr/stanjelinija), compares snapshots, filters out unrelated changes, persists new notices once, updates a WordPress status page and sends **Gmail approval for social-media posts**.
 
-> **Checkpoint — 19 November 2026:** Both **Facebook and Instagram TEST publishing succeeded** on 18 November. User-supplied screenshots show a real TEST Facebook Page post with announcement text/link and an Instagram TEST profile with the Premuda photo post. This proves the basic publish calls on TEST accounts, **not** the whole TP Line detection → dedupe → Gmail approval → social pipeline. The latest supplied **production** workflow export remains `Premuda - Line Status Monitor (5)(1).json` (40 nodes, 30-minute schedule, `active:true` in export), with `publishMode:'dry_run'` blocking public production social posts. Its actual live/published n8n revision and WordPress page state were not independently checked.
-
+> **Checkpoint — 22 November 2026:** **Full end-to-end supervised test PASSED**, from a new synthetic TP Line 9401 notice through AI extraction, event storage/deduplication, WordPress update, Gmail approval, and TEST Facebook/Instagram publishing. The user then unpinned HTML and reported successful end-to-end operation on a **real TP Line announcement**. Three tests remain for next time: unchanged source, `NOTICE_REMOVED`, and fresh notice after removal. This is **not** an unattended production-social launch; live n8n config has not been independently re-exported. See [next-session handoff](context/next-session.md).
 ## Start here
 
 1. **[Next-session handoff](context/next-session.md)** — latest verified results, risks and the next grouped implementation batch.
@@ -38,13 +37,13 @@ Manual Trigger / Schedule Trigger (every 30 minutes)
 
 WordPress content is constructed from the **current captured TP Line scrape**, not historical announcement rows. For new/updated interruptions and notice removal, it replaces the relevant status content; it does not infer restored sailings. Only *new/updated confirmed interruption notices* are eligible for Gmail/social approval.
 
-The social branch uses one fixed image URL and a Croatian caption based on the source announcement; no separate image for each status. Publishing remains **disabled** in the production workflow; the separate TEST publishing flow has now posted successfully to both TEST accounts.
+The social branch uses one fixed image URL and a Croatian caption based on the source announcement. The **current connected TEST path** has now published successfully in full supervised executions. Production Meta publishing is **not confirmed enabled**; audit the live n8n safety gate before launch. Optional Instagram/Facebook Stories require separate API branches, not a simple feed-post flag; see [social publishing](context/social-publishing.md).
 
 ## What is verified / what remains
 
 - **Verified:** supervised extraction/snapshot comparison, existing event-key deduplication and batch verification, Gmail approval test, separate WordPress update tests, the 30-minute schedule in latest export and correct true-only social gate wiring.
-- **Meta TEST smoke test — PASSED (18 Nov):** Facebook TEST Page `1417921358073660` published a clearly labelled fake notice with link/hashtags; Instagram TEST `@premuda.monitor.test` / `17841459939870477` displayed the Premuda photo post. These were observed in user-supplied screenshots. The Instagram caption itself was not visible in the profile-grid screenshot.
-- **Not verified:** the complete TEST detection→dedupe→Gmail approval→publishing execution, per-platform published-ID persistence, safe retry/partial-failure behavior, final branded image, and production social publishing.
+- **Meta TEST smoke test — PASSED (18 Nov), followed by full E2E TEST PASS (20–22 Nov):** Facebook TEST Page `1417921358073660` published a clearly labelled fake notice with link/hashtags; Instagram TEST `@premuda.monitor.test` / `17841459939870477` displayed the Premuda photo post. These were observed in user-supplied screenshots. The Instagram caption itself was not visible in the profile-grid screenshot.
+- **Still to verify:** unchanged notice / `NOTICE_REMOVED` / fresh notice after removal, per-platform published-ID persistence, safe retry/partial-failure behavior, final branded image and production social publishing.
 - **Operational caveats:** review pending approvals/failed n8n executions manually; the event dedupe is not publishing idempotency. Explicitly set the Instagram Wait node's unit to **Seconds** (the export has `amount:20` without a unit). Confirm WordPress publication state and Facebook Page token expiry/rotation before any launch.
 
 ## Security / publishing rules
