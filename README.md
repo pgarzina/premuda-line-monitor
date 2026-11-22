@@ -3,6 +3,11 @@
 n8n Cloud workflow for notices affecting **TP Line 9401 / Premuda**. It monitors the operator's [status page](https://www.tp-line.hr/hr/stanjelinija), compares snapshots, filters out unrelated changes, persists new notices once, updates a WordPress status page and sends **Gmail approval for social-media posts**.
 
 > **Checkpoint — 22 November 2026:** **Full end-to-end supervised test PASSED**, from a new synthetic TP Line 9401 notice through AI extraction, event storage/deduplication, WordPress update, Gmail approval, and TEST Facebook/Instagram publishing. The user then unpinned HTML and reported successful end-to-end operation on a **real TP Line announcement**. Three tests remain for next time: unchanged source, `NOTICE_REMOVED`, and fresh notice after removal. This is **not** an unattended production-social launch; live n8n config has not been independently re-exported. See [next-session handoff](context/next-session.md).
+## Writing and project retrospective
+
+- **[Blog post draft — Building an AI-Powered Ferry Disruption Monitor for a Small Croatian Island](docs/blog/premuda-monitor-retrospective-draft.md)** — a first-person article draft, not published externally.
+- **[Decision and pivot timeline](docs/DECISION_TIMELINE.md)** — chronological record of implementations, replacements, corrected diagnoses, and proposals (including **Gmail → Telegram** and **feed posts → Stories**, neither implemented yet).
+
 ## Start here
 
 1. **[Next-session handoff](context/next-session.md)** — latest verified results, risks and the next grouped implementation batch.
