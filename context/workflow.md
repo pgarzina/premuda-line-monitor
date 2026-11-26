@@ -1,6 +1,28 @@
-# Current n8n workflow — operational notes updated 22 November 2026
+# Current n8n workflow — operational notes updated 26 November 2026
 
-**Source-of-truth caveat:** The repository contains documentation of the older 18 Nov static export. User subsequently ran a newer **current n8n workflow** and confirmed both synthetic and real-TP-Line **full end-to-end** successes; **no post-test JSON export has been supplied/committed**, so current live node settings/production activation cannot be independently audited here. The technical reference below is historical where its code/nodes differ.
+**Latest user-confirmed behavior (26 Nov 2026):** supervised existing **main** workflow updated WordPress and published TEST Facebook + TEST Instagram **Stories** for the simulated 9401 notice. This supersedes the previous feed-post output. It is not confirmation of production rollout, schedule reliability, or retry/idempotency.
+
+### Main-flow Stories path reported after 26 Nov edits
+
+```text
+Existing monitoring / AI extraction / Jev routing / event dedupe / WordPress status update
+    + Gmail Send and Wait approval (still in use)
+    -> Approved for Social? [approved only]
+    -> Build Social Post [storyText = full source announcement]
+    -> Get Story Template [blank 9:16 Premuda photo background from WP Media]
+    -> Render Story Image [n8n Edit Image; text on single white panel]
+    -> Upload Story Media [WP Media API; public source_url]
+       +-> FB TEST /photos (published=false) -> /photo_stories
+       +-> IG TEST /media (media_type=STORIES) -> Wait/Check FINISHED -> /media_publish
+```
+
+**Observed changes:** user removed `Social Publish Enabled?` and `publishMode`, kept TEST IDs and credentials for connected Story branches, and reported both Stories and WP update. The last inspected JSON was **before the final success and may differ**. At that time, `HTML` was pinned to a simulated 27 Nov notice, `Schedule Trigger` disabled, and old disconnected production feed nodes remained. Re-export/inspect current n8n before deleting or enabling any nodes. **Gmail has NOT been replaced with Telegram.**
+
+**Next session order:** Telegram approval (retain Gmail rollback) → thorough TEST regression and partial-failure recovery → remove unused old feed/test nodes, rename and simplify active nodes → deliberate production credentials/IDs switch, unpin and synchronize live source/snapshot/WP. Never infer restoration from removed notices; never blindly replay a successful Story.
+
+### Historical workflow notes (22 November and earlier)
+
+**Historical source-of-truth caveat:** The repository contains documentation of the older 18 Nov static export. User subsequently ran a newer **current n8n workflow** and confirmed both synthetic and real-TP-Line **full end-to-end** successes; **no post-test JSON export has been supplied/committed**, so current live node settings/production activation cannot be independently audited here. The technical reference below is historical where its code/nodes differ.
 
 ### Observed newer workflow behavior
 ```text
