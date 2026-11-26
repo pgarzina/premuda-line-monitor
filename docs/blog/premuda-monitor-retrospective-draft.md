@@ -1,6 +1,6 @@
 # Building an AI-Powered Ferry Disruption Monitor for a Small Croatian Island
 
-> **DRAFT — November 2026.** A personal engineering retrospective. Not yet published as an article. Technical details and sequence are based on the project’s working notes and supervised tests through 22 November 2026. Production-social rollout and several final tests are still pending.
+> **DRAFT — November 2026.** A personal engineering retrospective. Not yet published as an article. Technical details and sequence are based on the project’s working notes and supervised tests through 26 November 2026. Production-social rollout and several final tests are still pending.
 
 *How a simple “check a website every 30 minutes” idea turned into an exercise in event modeling, AI extraction, human approval, API permissions, and knowing when to throw away a design.*
 
@@ -144,20 +144,26 @@ Jev change classification
           ├─ Refresh WordPress status page
           └─ Gmail approve/reject
                  ↓ approved
-             TEST Facebook feed + TEST Instagram feed
+             Dynamic Story template (full original notice text)
+                    ↓
+             Upload rendered image to WordPress Media
+                    ↓
+             TEST Facebook Story + TEST Instagram Story
 ~~~
 
 The current milestone is **a successful supervised end-to-end test**, first with clearly marked synthetic data and then with a live operator notice. It is **not** a claim of fully unattended, production-ready delivery: some regression tests and operational safeguards are still outstanding.
 
-## The next pivots might simplify things again
+## Pivot #5: persistent feed posts became short-lived Stories
 
-After seeing the TEST feeds fill with cancellation notices, I questioned the output itself. Do temporary ferry interruptions belong in permanent Instagram and Facebook feeds?
+The next change came from looking at the **output**, not the scraping or event detection. A permanent feed post for each ferry cancellation would pile up on Facebook and Instagram. Stories are a better format for time-sensitive service disruptions, while WordPress remains the persistent current-status destination.
 
-**Stories may be a better default.** They disappear from view after 24 hours, while WordPress can remain the permanent current-status destination. Longer or more serious disruptions could still warrant a regular post. Both platforms have separate Story publishing APIs, but this change is only **under consideration**, not implemented.
+I initially considered a generic Story with a link to the website. That wasn't good enough: someone seeing the Story should be able to read the **actual disruption announcement** without leaving Instagram or Facebook. This exposed a design tradeoff: Story APIs do not automatically render a feed-style caption onto the Story.
 
-I am questioning the approval experience, too. Gmail worked because it came ready-made in n8n, but I would rather receive a push notification and press **Approve** or **Reject** directly from my phone. **Telegram’s n8n approval integration is a candidate**; replacing Gmail is another *proposed* change, not a completed migration.
+I chose **one reusable 9:16 template with a big blank white panel**, using a Premuda aerial photograph, and a simple n8n image-rendering step that overlays the complete original TP Line notice. No LLM paraphrasing or manual graphic design for each event. The rendered image is uploaded to WordPress Media, then provided to separate Facebook photo-Story and Instagram Story endpoints.
 
-Three core tests remain before I decide on the production rollout: unchanged notices, removed notices, and a fresh interruption following removal. We also need to handle partial social-publishing failures without blindly reposting to a network that already succeeded.
+We tested this in the **existing main workflow** with the TEST social accounts and Gmail approval still intact. On **26 November 2026**, I confirmed both TEST Stories were posted and WordPress updated. That's the first supervised full Stories-only end-to-end success, **not** a claim of complete retries, long-text testing or unattended production readiness.
+
+The next planned pivot is from Gmail approval to **Telegram mobile Approve/Reject**, with the working Gmail flow preserved as a fallback until it passes. After a proper regression suite (including removed notices, dedupe, rejection and partial publish failures), I want to delete stale nodes and only then switch to the real Premuda social accounts.
 
 ## What I would do differently
 
@@ -177,8 +183,8 @@ For a small island, getting that right matters more than the elegance of the aut
 
 ### Project facts and editorial notes
 
-- Project started **3 November 2026**; latest milestone covered here **22 November 2026**.
-- **Actually implemented and supervised-tested:** live TP Line 9401 scrape; snapshots and event deduplication; OpenAI structured notice extraction; Jev routing; WordPress replacement; Gmail approval; TEST Facebook and Instagram feed publishing.
-- **Discussed, not implemented:** Telegram approval instead of Gmail; Stories instead of/in addition to feed posts; Jadrolinija and Viber integration; unattended production-social rollout.
+- Project started **3 November 2026**; latest milestone covered here **26 November 2026**.
+- **Actually implemented and supervised-tested:** live TP Line 9401 scrape; snapshots and event deduplication; OpenAI structured notice extraction; Jev routing; WordPress replacement; Gmail approval; TEST Facebook and Instagram feed publishing (earlier); subsequently dynamic-image **TEST Facebook and Instagram Story** publishing and WordPress update on 26 Nov.
+- **Discussed, not implemented:** Telegram approval instead of Gmail; Jadrolinija and Viber integration; thorough Story regressions; unattended production-social rollout.
 - Source material: [decision timeline](../DECISION_TIMELINE.md), [project chronology](../../context/conversation-history.md), [ADRs](../../context/decisions.md), [latest test evidence](../../context/testing.md), and [handoff](../../context/next-session.md).
 - **Before publishing externally:** review wording and any sensitive operational details; add screenshots of a TEST workflow (with IDs/tokens/addresses blurred); choose whether to include a diagram; decide the final audience and publication channel. No private tokens or raw workflow exports are included in this draft.
