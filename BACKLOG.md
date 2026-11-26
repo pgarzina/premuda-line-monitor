@@ -1,6 +1,22 @@
 # Premuda Line Monitor — MVP & Improvement Backlog
 
-**Current priorities: 22 November 2026.** Both synthetic **full E2E** and a user-reported **live TP Line E2E** worked with WP, approval and TEST FB/IG; no more basic Meta credential setup required. The three remaining tests are the next work, **not** a reimplementation of a separate test publisher. [Next-session](context/next-session.md).
+**Current priorities: 26 November 2026.** User confirmed **one supervised Stories-only E2E pass**: WordPress updated and both TEST Facebook and TEST Instagram Stories were published from the main n8n workflow. Feed posts have been superseded, Gmail is still the working approval path, and production Stories are **not live/verified**. [Next-session handoff](context/next-session.md).
+
+## Next session — Telegram → regression suite → cleanup → production destinations
+
+- [x] Convert social output from feed posts to **Stories only** in existing main workflow; one supervised E2E PASS for TEST FB + IG Stories plus WordPress.
+- [x] Use a branded blank white-panel Story template plus dynamically rendered full `announcementText`, rather than a static “visit site” image.
+- [ ] **Implement and TEST Telegram approval** as mobile alternative to Gmail, keeping Gmail rollback until authorized-chat, Approve, Reject, timeout/resume behavior pass.
+- [ ] **Regression**: unchanged notice and event dedupe; unrelated route; new/updated interruption; reject/timeout; `NOTICE_REMOVED` WordPress-only; new interruption after removal; short and long Story text fits; missing/invalid source fails safely.
+- [ ] **Failure recovery**: test FB Story success + IG failure and the inverse, timeout/retry ambiguity, check media IDs/posts before any retry. Do not republish successful destination.
+- [ ] **Cleanup**: inspect fresh n8n JSON after final Story changes; remove obsolete disconnected production/feed/test nodes, rename misleading `Post1` names, simplify unused caption fields, verify WP media upload returns public `source_url` and Wait unit Seconds.
+- [ ] **Go-live gate**: unpin simulated `HTML`, restore official source and WP status page/snapshot, confirm schedule, test credentials and correct account IDs, rotate exposed tokens, then switch **connected** social nodes from TEST FB `1417921358073660` / IG `17841459939870477` to **production** FB `940640762465985` / IG `17841480228342502` only after explicit review.
+
+The removed `Social Publish Enabled?` / `publishMode` is not a remaining safety gate; existing approval and TEST account IDs must be checked before a run. TEST accounts are publicly visible; label synthetic inputs.
+
+## Previous priorities — 22 November 2026 (historical; several regression cases still outstanding)
+
+**Earlier checkpoint: 22 November 2026.** Both synthetic **full E2E** and a user-reported **live TP Line E2E** worked with WP, approval and TEST FB/IG; no more basic Meta credential setup required. The three remaining tests are the next work, **not** a reimplementation of a separate test publisher. [Next-session](context/next-session.md).
 
 ## Next — three grouped tests
 
