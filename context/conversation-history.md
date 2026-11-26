@@ -1,5 +1,17 @@
 # Project conversation chronology (reconstructed)
 
+## November 23–26, 2026 — Story-only pivot and successful TEST E2E
+
+- After reconsidering permanent feed posts for short-lived ferry cancellations, user decided **Facebook and Instagram Stories only**. One Story must show all important source details; a static "visit website" CTA was rejected.
+- Kept the current/main n8n workflow (user explicitly rejected creating a separate flow), Gmail approval, event-key deduplication and WP page synchronization. Switched TEST Facebook to Page unpublished-photo upload + `photo_stories`; switched TEST Instagram to `media_type=STORIES` + container check + `media_publish`. The existing TEST Meta credentials/IDs were preserved.
+- Designed several 9:16 Premuda/9401 templates. Final concept: one large **blank white text area** and an aerial-photo background provided by the user. In n8n, `Build Social Post` passes original notice via `storyText`; `Get Story Template` retrieves blank image; `Render Story Image` overlays full text; `Upload Story Media` makes the generated image publicly available via WordPress for both Meta Story APIs.
+- Debugged Edit Image text placement by rendering `TEST POSITION` at top-left to establish coordinate origin. Simplified away separate headline/date/route/time fields: prefer the full TP Line notice without invented formatting.
+- In the last inspected 26 Nov n8n export, Gmail approval and approved-social gating persisted, but TEST Story publishing paths were not yet joined to the image-media upload; `HTML` contained a synthetic 27 Nov interruption and schedule was disabled. User subsequently connected the image upload/Story nodes, removed `Social Publish Enabled?` and `publishMode`, and manually ran the whole main flow.
+- **26 Nov milestone:** user: “ok i got stories posted on both IG and FB, WP updated as well.” This confirms one **supervised TEST Stories-only end-to-end success** (WordPress + both TEST social Stories), but not a regression matrix, retry/idempotency, long-text visual check or production publication. Final post-success n8n JSON has not been provided.
+- Next session explicitly requested: replace email approval with **Telegram** (Gmail rollback until verified), conduct thorough tests, remove unnecessary nodes, and **only afterward replace TEST social nodes/credentials with real ones**. Keep source mock pins and WP snapshot contamination risks in mind.
+
+---
+
 ## November 20–22, 2026 — Full social integration, token fix, live-source E2E
 
 - TEST Facebook's old bearer token expired. Meta returned missing `pages_read_engagement` and `(#200)` posting permission errors. In `Premuda Social Publisher`, enabled `pages_manage_posts`, `pages_read_engagement`, `pages_show_list` for testing; System User `Premuda n8n TEST` with TEST Page `CREATE_CONTENT` queried `/me/accounts?fields=id,name,access_token`. A separate **Page-type** token for TEST Page `1417921358073660` was verified with Access Token Debugger and used in `Meta - Premuda Facebook TEST`. TEST Facebook publishing then worked.
