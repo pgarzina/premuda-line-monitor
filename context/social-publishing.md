@@ -1,6 +1,21 @@
 # Social publishing — Facebook & Instagram
 
-**Current checkpoint (22 Nov 2026):** complete n8n **Execute workflow** from mock source through event persistence, WordPress page update, Gmail approval, **TEST Facebook feed** and **TEST Instagram feed** succeeded. On 22 Nov, the user also unpinned HTML and reported a successful end-to-end run using a real TP Line notice. Older 19 Nov sections below describe pre-E2E smoke tests and must not be mistaken for the present state. Current n8n JSON after the test has not been exported.
+**Current checkpoint (26 Nov 2026):** User reported a successful supervised **main-flow E2E** with WordPress status update and published **Facebook + Instagram TEST Stories**. Stories-only replaces the previously tested feed-post approach. **No post-success n8n JSON was supplied**; inspect the live canvas before further changes. All older feed-post notes below are historical unless explicitly referenced.
+
+## Implemented Stories-only TEST path — 26 November
+
+- Keep existing approval/monitoring semantics: TP Line **9401 new/updated interruption** → one human approval → render source notice inside image → post to TEST FB and IG Stories. `NOTICE_REMOVED`, `NO_RELEVANT_CHANGE`, `NEEDS_REVIEW` must never post a Story; missing notice does not prove resumed service.
+- User explicitly rejected a static image redirect: **the complete notice must be legible in the Story**. A reusable **blank white-panel 9:16 image** with branding and the user's Premuda aerial photo is a background, **not** the finished Story. n8n `Build Social Post.storyText` copies full `announcementText`, `Get Story Template` fetches that blank background, `Render Story Image` overlays text with Edit Image, `Upload Story Media` uploads the rendered file to WP Media Library, returning public `source_url`.
+- TEST Facebook: use Page `1417921358073660` with `Meta - Premuda Facebook TEST`: `POST /{page-id}/photos` using dynamically uploaded `source_url` and `published=false`, then `POST /{page-id}/photo_stories` with the returned `photo_id`.
+- TEST Instagram: use Business IG `17841459939870477` with `Meta - Premuda Instagram TEST`: `POST /{ig-id}/media` with `media_type=STORIES` and dynamically uploaded `image_url`, wait/check container `FINISHED`, then `POST /{ig-id}/media_publish` with `creation_id`.
+- Test result: **user observed Stories on both TEST accounts and WordPress updated**. This does not prove exactly-once, retries, visual long-text fit, or final production publishing readiness.
+- User removed `Social Publish Enabled?` and `publishMode`; these are **not current safety gates**. Gmail approval is still in place and connected publishers must stay TEST-only until go-live signoff. Do not assume old `dry_run` instructions below reflect latest settings.
+- As of the earlier 26 Nov export, old disconnected **production feed** nodes and possible stale helpers still existed. Final post-success connections, rendered-media output and image encoding need a fresh sanitized n8n export or UI inspection.
+- **Next:** swap Gmail approval for Telegram with rollback, run deep TEST regressions, clean obsolete nodes, and only then deliberately replace TEST credentials/IDs with real pages. Keep media uploads and published Story IDs under observation to prevent duplicates on partial failures.
+
+## Historical checkpoints, research and feed-post implementation notes
+
+**Historical checkpoint (22 Nov 2026):** complete n8n **Execute workflow** from mock source through event persistence, WordPress page update, Gmail approval, **TEST Facebook feed** and **TEST Instagram feed** succeeded. On 22 Nov, the user also unpinned HTML and reported a successful end-to-end run using a real TP Line notice. Older 19 Nov sections below describe pre-E2E smoke tests and must not be mistaken for the present state. Current n8n JSON after the test has not been exported.
 
 ## Live-tested operation — preserve
 
@@ -10,7 +25,7 @@
 - Mock notices must say TEST/SIMULACIJA, TEST social posts are publicly accessible, and actual Premuda FB/IG accounts must not receive mock output. Keep `NOTICE_REMOVED` WP-only and retain Gmail approval.
 - Source output is `HTML` `pageText`. The test page used to validate WP is page ID `1569` and is publicly reachable by direct URL, even if absent from navigation.
 
-## Research — can we publish a feed post AND a Story automatically?
+## Historical research — can we publish a feed post AND a Story automatically? (superseded by Stories-only)
 
 **Yes, but as separate API publishing operations; not a single “also share this feed post to Story” flag in the Graph API.** App UI and Meta Business Suite may offer sharing or cross-posting choices, but those controls do not imply an equivalent feed-publish API parameter. Treat feed and Story as **distinct outputs** in n8n, with independent success/failure handling. `No automatic Stories nodes have been added.`
 
