@@ -1,6 +1,34 @@
 # Testing — completed and remaining
 
-## Latest verified results — 20–22 November 2026 (supersedes earlier status)
+## Latest result — 26 November 2026: Stories-only supervised E2E
+
+| Test | Evidence | Result |
+|---|---|---|
+| Main n8n workflow with mocked TP Line interruption through WordPress and TEST Stories | User: “ok i got stories posted on both IG and FB, WP updated as well” | **PASS — supervised user-confirmed WordPress + TEST FB/IG Story delivery** |
+| Story template rendering / WP media upload | Image-building nodes configured and a complete run delivered Stories | **Observed as part of successful E2E**; exact media response, rendered text fit and source URL were not supplied |
+| Telegram approval, real Meta accounts, unattended schedule | No completed tests reported | **NOT TESTED / NOT LAUNCHED** |
+
+**Scope note:** This confirms one controlled E2E outcome, not every property of the workflow. The last inspected export predates the successful final connections, and a synthetic `HTML` pin was present. Do not assume production-ready status.
+
+### Next-session thorough regression batch (TEST accounts only)
+
+- [ ] Configure Telegram approval with authorized chat and Approve/Reject; test approve, reject, timeout/error and Gmail rollback, without publishing to real accounts.
+- [ ] Unchanged notice / same event key: no duplicate DB event, approval, media upload or Story.
+- [ ] Unrelated operator-line change: `NO_RELEVANT_CHANGE`, no Premuda Story.
+- [ ] New 9401 interruption → approval → exactly one WP update and one TEST Story on each network.
+- [ ] Materially updated 9401 interruption → new event/approval and correct *updated* text; no duplicate old Story.
+- [ ] Rejection/timeout → no social media side effects.
+- [ ] `NOTICE_REMOVED` → refresh WP only, no Telegram/social, no invented restoration.
+- [ ] New notice after removal → one new approved event, correct WordPress output, fresh TEST Stories.
+- [ ] Test short/long/multiline Croatian notice rendering with white-panel visual preview; no clipping, missing dates or truncated restoration-time wording. Pause publishing for overflow rather than silently drop details.
+- [ ] Simulate one-platform failure/timeout after the other succeeded; reconcile IDs and manually recover **only missing** destination, no blind full-workflow rerun.
+- [ ] Remove pins, reconcile live snapshot, restore real WordPress status page, verify schedule, check TEST account IDs and credentials, clean stale nodes before production switch.
+
+No exact-once guarantee exists for FB/IG Story publishing solely from deduped `eventKey`; compare actual Story/media status before retries. Synthetic TEST messages can be publicly viewed on TEST profiles.
+
+## Historical latest verified results — 20–22 November 2026
+
+## Prior feed-post E2E evidence (20–22 November 2026)
 
 | Test | Evidence reported by user | Result |
 |---|---|---|
