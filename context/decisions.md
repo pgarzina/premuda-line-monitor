@@ -1,6 +1,6 @@
 # Decisions / ADRs
 
-> **Current decisions (18 November 2026):** ADR-014–016 at the bottom describe the latest social-post rules, isolated TEST environment and Instagram System User token. ADR-001–013 document historical rationale and may describe superseded wiring. See [workflow.md](workflow.md), [social-publishing.md](social-publishing.md) and [next-session.md](next-session.md).
+> **Historical decisions (18 November 2026):** ADR-014–016 at the bottom describe the latest social-post rules, isolated TEST environment and Instagram System User token. ADR-001–013 document historical rationale and may describe superseded wiring. See [workflow.md](workflow.md), [social-publishing.md](social-publishing.md) and [next-session.md](next-session.md).
 
 
 ## ADR-001 — Full-body extraction accepted for v1
@@ -79,3 +79,17 @@ User verified a complete new synthetic-notice run by clicking n8n **Execute work
 ## ADR-019 — Optional social Stories are separate publishing destinations (22 Nov 2026)
 
 Both Instagram Business and Facebook Page support API Story publishing, but feed publication cannot be assumed to automatically share to Story via a one-click-like API flag. If implemented, reuse **one existing approval** and add **separate FB Story and IG Story operations** with a 9:16 graphic carrying the notice details. No new Story nodes, credentials or automatic publishing were implemented this session. Verify story eligibility, image formats, API behavior and per-channel failure recovery in TEST before launch. No automatic confirmed-resumption stories.
+
+## ADR-020 — Stories-only publishing with dynamic full-notice artwork (26 Nov 2026)
+
+**Status: Adopted; one supervised TEST end-to-end pass reported.** Replaces the feed-post publication format from ADR-014 and the optional feed+Story experiment in ADR-019. Preserve the earlier decision rationale as historical.
+
+- Only **new or materially updated TP Line 9401 interruption notices**, after human approval, are eligible for social publishing. WordPress is the persistent current-status record; `NOTICE_REMOVED` is WordPress-only and never an inferred resumption.
+- Publish **only FB and IG Stories**, not feed posts. Avoid a static Story redirect: every Story image must show the **full original operator notice**. Use the blank 9:16 Premuda aerial-photo template with one white text area; n8n overlays `Build Social Post.storyText` derived from stored `announcementText`, uploads rendered media to WordPress and feeds its public URL to Meta Story APIs.
+- Keep the **main** n8n workflow and prior event deduplication, WP page updates, and Gmail approval. The user removed `Social Publish Enabled?` / `publishMode` after using TEST-only social destinations; this is *not* a dry-run kill switch. Production nodes may remain disconnected in the canvas.
+- **Evidence:** on 26 Nov, user confirmed the full supervised run updated WP and published Stories to both **TEST** accounts. Do not infer exact-once guarantees, complete long-text fit, active schedule, or production signoff. The last inspected workflow export predated the final reported pass.
+- Before production: extensive regression suite including partial delivery, remove old/disconnected feed paths, verify token roles/IDs, undo mock pins/snapshot, inspect latest workflow.
+
+## ADR-021 — Telegram approval desired, Gmail retained until verified (26 Nov 2026)
+
+**Status: Planned, not implemented.** Next session: change the approval notification and decision interaction from Gmail to Telegram (mobile push, Approve/Reject), **without changing event identity, AI routing, WordPress publication, or Story generation/publishing**. Configure authorized chat/recipient, decision mapping and no-response/failure handling. Test with TEST Meta accounts first; retain the working Gmail approval as rollback until Telegram is proven. Only then remove unused email nodes and cut over social publishing to real Premuda accounts.
