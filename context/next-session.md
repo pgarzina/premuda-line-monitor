@@ -1,6 +1,29 @@
-# Next session — checkpoint 22 November 2026
+# Next session — checkpoint 26 November 2026
 
-**START HERE — current authoritative handoff.** E2E publishing to WordPress + TEST Facebook + TEST Instagram **PASSED** with synthetic TP Line 9401 input, and the user subsequently unpinned the HTML node, ran the **live official TP Line source**, and reported that **everything worked as expected**. This is a functional supervised milestone, **not** an unattended production launch or a proof of retry/idempotency. Preserve the three remaining tests for next time. See [testing](testing.md), [social publishing](social-publishing.md), [workflow](workflow.md), [plan](../MVP_PLAN.md) and [backlog](../BACKLOG.md).
+**START HERE — authoritative handoff from 26 November 2026.** The user confirmed a successful supervised **main-workflow end-to-end test** using a simulated TP Line 9401 notice: **WordPress updated and Stories appeared on BOTH TEST Facebook and TEST Instagram**. This supersedes the prior TEST feed-post checkpoint for social publishing. **Not a production Stories launch or thorough regression sign-off.** No final post-success n8n JSON export was supplied; the last inspected export was from earlier in this session, before the last connection/cleanup steps.
+
+## Confirmed progress — Stories-only migration (23–26 November)
+
+- Decision: **Stories ONLY**, replacing Facebook/Instagram feed posts so temporary notices do not permanently clutter feeds. Story image must contain the entire relevant operator announcement, not merely a static call-to-action redirecting to the website.
+- Existing **Gmail Send and Wait approval, event-key deduplication, AI extractor/Jev routing and WordPress status-page update** were retained. User approved using the **existing main n8n workflow**, not a separate test workflow.
+- Story artwork: a reusable 9:16 branded Premuda/9401 background with **one blank white notice panel**; background was revised to use the user's aerial photograph of Premuda. Text for the white panel comes from the stored notice's full original `announcementText` via `Build Social Post.storyText`, rendered by n8n `Edit Image`. Keep text unaltered; verify readability and fit on long notices.
+- Social branch as last discussed: `Approved for Social?` (True) → `Build Social Post` → `Get Story Template` → `Render Story Image` → `Upload Story Media` (WordPress Media, public `source_url`) → parallel **TEST** Facebook photo upload → photo Story, and Instagram Story container → Wait/Check → media publish.
+- Facebook TEST Page ID `1417921358073660`; Instagram TEST account ID `17841459939870477`. Both TEST Stories were confirmed published by the user, and WP was updated.
+- User removed the `Social Publish Enabled?` gate and the `publishMode` field after restricting the connected publish branches to TEST credentials/IDs. **Do not assume a global dry-run guard remains.** The Gmail approval and TEST account isolation are now crucial. The old disconnected production feed nodes may still be on canvas.
+- The most recent inspected export during implementation still had an **HTML pin with TEST/SIMULACIJA**, `Schedule Trigger` disabled, and production social nodes disconnected. Final UI state after the user's successful test has **not** been exported/reviewed. Review the actual live n8n canvas next session, especially pins, credentials, wiring, publish side effects, and enabled status.
+
+## Next session — do in this order, in consolidated batches
+
+1. **Replace Gmail approval with Telegram mobile approval** (push + Approve/Reject) **in the existing main workflow**, after checking n8n Telegram capabilities and testing authorized recipient/chat, decision mapping, timeouts and resume behavior. Retain the Gmail branch as a rollback until Telegram end-to-end succeeds; don't change detection, dedupe or WordPress logic.
+2. **Thorough supervised regression suite** against TEST social accounts: unchanged input/deduplication (no repeats); unrelated-line changes (no social); new/updated 9401 interruption (one approval and Stories); reject/timeout (no Stories); `NOTICE_REMOVED` (WP only, never assert service restored); new notice after removal; long/multiline source text visual fit; FB succeeds while IG fails and vice versa; re-run/manual recovery without duplicate Stories. Check live source versus pinned mocks, snapshot state and page 1569 carefully. TEST assets are publicly visible.
+3. **Simplify/clean main canvas**: remove obsolete/disconnected Facebook/Instagram feed paths and stale helper/test nodes only after checking connections; rename `Publish FB Post1`/ `Publish IG Post1` to Story-specific names; drop unused `caption`/`imageUrl` only when safe; verify WordPress media generation, exact image URL, output mapping, wait units, approvals, event persistence. Avoid extra infrastructure.
+4. **Only after sign-off**, deliberately replace the **connected TEST** FB/IG credentials and IDs with **real Premuda** FB Page `940640762465985` and IG account `17841480228342502`, confirm platform permissions, revoke any exposed tokens, unpin test HTML, restore any simulated WP content/snapshot, verify schedule and conduct one controlled real publication. Do not enable unattended production by accident.
+
+**Do not blindly replay** a successful social publication: event-key deduplication doesn't guarantee per-platform Story idempotency. Verify current posts/media first. **No Telegram integration or production Story publishing has been completed yet.**
+
+## Historical handoff — 22 November 2026 (superseded social publishing format)
+
+**Historical checkpoint.** E2E publishing to WordPress + TEST Facebook + TEST Instagram **PASSED** with synthetic TP Line 9401 input, and the user subsequently unpinned the HTML node, ran the **live official TP Line source**, and reported that **everything worked as expected**. This is a functional supervised milestone, **not** an unattended production launch or a proof of retry/idempotency. Preserve the three remaining tests for next time. See [testing](testing.md), [social publishing](social-publishing.md), [workflow](workflow.md), [plan](../MVP_PLAN.md) and [backlog](../BACKLOG.md).
 
 ## What just worked — 20–22 November
 
