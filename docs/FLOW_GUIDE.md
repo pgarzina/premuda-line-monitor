@@ -1,8 +1,45 @@
 # Premuda Line Monitor — visual workflow guide
 
-> **Reference:** Latest supplied static export `Premuda - Line Status Monitor (5)(1).json`, 18 November 2026 — 40 nodes, `active:true`, 30-minute schedule, no pinned data or disabled nodes. The actual n8n published version is not independently verified. **Production social publishing is OFF by hard-coded `dry_run`.**
+> **Current observed design (26 November 2026).** The user reported a successful main-flow WordPress + TEST FB Story + TEST IG Story E2E run. This is based on earlier supplied JSON plus the user's later edits/report; **there is no post-success full export**. The historic 18 Nov diagrams are retained below as historical only.
 
-## 1. Current connections
+## Current main workflow — Stories-only TEST (observed)
+
+```mermaid
+flowchart TD
+  SRC["TP Line source -> HTML snapshot -> OpenAI extract -> Jev classify"] --> ROUTE{"9401 change?"}
+  ROUTE -->|"No relevant change"| NONE["No approval or Story"]
+  ROUTE -->|"NOTICE_REMOVED"| WP["Refresh WordPress status; no Story"]
+  ROUTE -->|"NEEDS_REVIEW"| STOP["Stop for review"]
+  ROUTE -->|"New/updated interruption"| DEDUPE["Validate / deduplicate / verify new event"]
+  DEDUPE --> WP2["Refresh WordPress status / snapshot"]
+  DEDUPE --> CAND["Prepare Approval Candidates"]
+  CAND --> MAIL["Gmail Send and Wait approval — until Telegram implemented"]
+  MAIL --> SAVED["Save Approval Decision"]
+  SAVED --> APP{"Approved for Social?"}
+  APP -->|"No"| DONE["No social publication"]
+  APP -->|"Yes"| BUILD["Build Social Post: storyText = original announcementText"]
+  BUILD --> GET["Get Story Template: blank Premuda image"]
+  GET --> RENDER["Render Story Image: one white text panel"]
+  RENDER --> MEDIA["Upload Story Media -> public source_url"]
+  MEDIA --> FBPHOTO["FB TEST: unpublished Page photo"]
+  FBPHOTO --> FBSTORY["FB TEST: photo_stories publish"]
+  MEDIA --> IGCONT["IG TEST: media_type=STORIES"]
+  IGCONT --> WAIT["Wait/Check FINISHED"]
+  WAIT --> IGSTORY["IG TEST: media_publish"]
+```
+
+Only **approved new/updated interruptions** should flow to social publishing. `NOTICE_REMOVED` means notice removal, **not** confirmed resumed service. Earlier gate `Social Publish Enabled?` and `publishMode` were removed. Verify actual live TEST connections and permissions before manual testing; old disconnected feed nodes may still be on canvas. No blind retry after partial success. Do not replace the Gmail approval before Telegram has been tested and a rollback is available.
+
+**Next session:** Telegram approve/reject → thorough regression matrix and visual overflow checks → delete old feed/test nodes → deliberate change to real FB/IG credentials and IDs. [Current handoff](../context/next-session.md) · [Testing](../context/testing.md).
+
+---
+
+## Historical diagrams (18 November static export; superseded)
+
+
+> **Historical reference:** Latest supplied static export `Premuda - Line Status Monitor (5)(1).json`, 18 November 2026 — 40 nodes, `active:true`, 30-minute schedule, no pinned data or disabled nodes. The actual n8n published version is not independently verified. **Production social publishing is OFF by hard-coded `dry_run`.**
+
+## 1. 18 November connections (historical)
 
 ```mermaid
 flowchart TD
@@ -50,7 +87,7 @@ flowchart TD
 
 **Intent:** WordPress mirrors current relevant notices independently of social approval. Gmail approval controls **social** only. Removed notices go to WP, **not** social. A mock HTTP node exists but is disconnected from the live path.
 
-## 2. Social publishing smoke-test boundary — passed on TEST accounts
+## 2. Historical feed-post smoke-test boundary
 
 ```mermaid
 flowchart TD
@@ -64,7 +101,7 @@ flowchart TD
 
 **Do not copy** schedule, `premuda_line_state`, `premuda_line_announcements`, Gmail approval or WP writer into the smoke-test workflow. **18 Nov TEST smoke test PASSED:** user-supplied screenshots show a public Facebook TEST notice post with text and a Premuda photo on the Instagram TEST profile. The actual TEST n8n export has not been shared, so this diagram represents the intended smoke-test structure, not an audited TEST export. **Next:** use isolated test Data Tables and fake HTML for the full source→approval→publishing E2E test. Do not re-run posts unnecessarily.
 
-## 3. Guardrails
+## 3. Historical guardrails (superseded by 26 Nov handoff)
 
 - The production `Build Social Post` sets `publishMode:'dry_run'`; changing its value or running an individual Meta POST node bypasses intended safeguards.
 - Both Meta publisher nodes must connect to the **True** output of `Social Publish Enabled?`. **False must be unconnected**.
