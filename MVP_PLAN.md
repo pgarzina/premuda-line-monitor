@@ -1,8 +1,21 @@
 # Premuda Line Monitor — MVP Delivery Plan
 
-**Checkpoint: 22 November 2026. Full supervised E2E PASS** for synthetic notice (WP + Gmail + TEST FB/IG), followed by a **user-confirmed successful live TP Line source E2E** after unpinning HTML. This supersedes the 19 Nov smoke-test-only checkpoint. **Production/unattended social is not certified or enabled by this documentation**; current exported n8n settings have not been reviewed following the test. [Next-session handoff](context/next-session.md).
+**Checkpoint: 26 November 2026.** User confirmed a supervised main-workflow run published **Facebook TEST Story + Instagram TEST Story and updated WordPress**. Publishing is now **Stories-only** using a dynamic full-notice image on a reusable Premuda aerial-photo template. **Gmail remains the approval mechanism; Telegram is next.** This is **not** unattended production or full regression sign-off. No post-success exported JSON has been reviewed. [Latest handoff](context/next-session.md).
 
-## Next session — 3 tests before release decision
+## Next session — release sequence (supersedes the older feed-post plan)
+
+1. **Telegram approval:** configure safe mobile approval in existing main n8n workflow, preserve Gmail as fallback, verify authorized Approve/Reject, timeout, wrong-chat/no-response cases and decision persistence.
+2. **Thorough TEST regressions:** unchanged/dedupe, unrelated-route, new and updated interruption, rejected/timeout, `NOTICE_REMOVED` WP-only, new interruption after removal, proper rendering of long/multiline source announcement, and partial FB-vs-IG Story failure/recovery without duplicate posts.
+3. **Cleanup and inspect:** review latest actual workflow export, simplify/delete stale disconnected feed/social/test nodes and misleading labels, verify rendered WordPress media `source_url`, correct Story dimensions and text legibility, token use, wait units, and absence of mock pins before production.
+4. **Deliberate production cutover:** keep production Meta IDs disconnected until supervised signoff, verify current operator source, page 1569 and snapshot after simulations, schedule and scopes; then change to real Premuda FB/IG credentials/IDs and perform controlled validation. Do not silently activate unattended publishing.
+
+**Verified so far:** one Stories-only TEST E2E with WP update, earlier feed-post TEST E2E and live TP Line source smoke tests. Still unknown: Story retry/idempotency, full removal regression, long text, Telegram approval, unattended schedule and production social readiness.
+
+## Previous next-session plan — 22 November 2026 (historical)
+
+**Historical checkpoint: 22 November 2026. Full supervised E2E PASS** for synthetic notice (WP + Gmail + TEST FB/IG), followed by a **user-confirmed successful live TP Line source E2E** after unpinning HTML. This supersedes the 19 Nov smoke-test-only checkpoint. **Production/unattended social is not certified or enabled by this documentation**; current exported n8n settings have not been reviewed following the test. [Next-session handoff](context/next-session.md).
+
+## Previous three-regression plan — 22 November 2026
 
 - [x] Full manual synthetic notice: extraction, routing, missing-event persistence, WordPress page 1569 update, Gmail approval, TEST FB post, TEST IG post.
 - [x] Full manual live operator notice: HTML unpinned; user reported expected end-to-end results.
