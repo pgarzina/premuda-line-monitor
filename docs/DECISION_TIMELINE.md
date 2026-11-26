@@ -1,6 +1,6 @@
 # Premuda Line Monitor — Decision and Pivot Timeline
 
-> **Working research notes — updated 22 November 2026.** The dates below are the best-supported conversation/workflow checkpoints, not always exact deployment times. This document is deliberately explicit about **implemented**, **replaced**, **reverted**, **tested**, and **proposed** changes. It is a companion to the [blog draft](blog/premuda-monitor-retrospective-draft.md).
+> **Working research notes — updated 26 November 2026.** The dates below are the best-supported conversation/workflow checkpoints, not always exact deployment times. This document is deliberately explicit about **implemented**, **replaced**, **reverted**, **tested**, and **proposed** changes. It is a companion to the [blog draft](blog/premuda-monitor-retrospective-draft.md).
 
 ## The biggest changes of direction — at a glance
 
@@ -16,8 +16,8 @@
 | 18–20 Nov | Code parses multiline announcements into line-specific notices | **OpenAI (GPT-5-mini) structured extraction** + Jev router + code for validation/deduplication | **Major replacement, tested** |
 | 18–20 Nov | Standard login/token approach should suffice for Meta | Dedicated TEST system user and correctly scoped Facebook **Page** token | **Replaced auth approach, TEST publishing passed** |
 | 20–22 Nov | Skipped WP/IG nodes indicate broken routing | Realized **Execute step** on FB is scoped; use **Execute workflow** for E2E | **Misdiagnosis reversed, confirmed** |
-| 22 Nov | Regular FB/IG posts are the obvious publication format | Maybe **Stories only** for temporary alerts, WP as persistent record | **Proposed; no change made** |
-| 22 Nov | Gmail is fine for human approvals | Maybe Telegram mobile push with Approve/Reject | **Proposed; Gmail still working** |
+| 22–26 Nov | Permanent feed posts are suitable for transient cancellations | **Stories only** on FB+IG, one reusable image template + dynamic full notice text, WP as durable record | **Implemented and supervised TEST E2E PASSED 26 Nov** |
+| 22–26 Nov | Gmail is fine for human approvals | Switch to Telegram mobile push with Approve/Reject | **Next session; Gmail still active** |
 
 ## Chronological event log
 
@@ -138,13 +138,25 @@
 
 **Status:** **proposal only**. No Telegram bot, credentials, nodes, or approval-result remapping have been tested/implemented. Gmail remains the working approval channel.
 
+### 23–26 November — Feed posts replaced by Stories only; dynamic image instead of static redirect
+**Decision change:** Permanent Facebook/Instagram feed posts would accumulate unnecessary alerts. Use **Stories only** for new or materially updated TP Line 9401 interruptions, while WordPress remains the persistent current-notice record. The user rejected a generic “visit website” Story because every Story must show the **complete actual TP Line announcement**.
+
+**Implementation:** Reuse the existing main n8n flow and Gmail approval, event deduplication, and WP status synchronization. Build a reusable 9:16 Story template with a **single blank white notice area** and the user's Premuda aerial-photo background. `Build Social Post.storyText` carries the original source announcement. `Get Story Template` → `Render Story Image` overlays it → `Upload Story Media` provides a public WordPress media URL → TEST FB photo Story and TEST IG Story publishing. Rejected elaborate field-by-field layout in favor of displaying source text with minimal formatting.
+
+**Validation (26 November):** User confirmed a supervised full test resulted in **both Facebook TEST and Instagram TEST Stories published, and WordPress updated**. The user also removed the `Social Publish Enabled?` gate and `publishMode` while restricting connected social destinations to TEST assets. The latest post-success n8n JSON/export was not supplied; this is a reported observed milestone, not proof of retry/idempotency or a production launch.
+
+**Status:** **Implemented and end-to-end TEST-confirmed** for one supervised scenario. Old disconnected production feed nodes and stale configuration still require cleanup; live account cutover not done.
+
+### 26 November — Telegram approval chosen as next replacement, not yet implemented
+**Decision:** After proving Stories-only delivery, next session will replace email/Gmail approval with a mobile Telegram Approve/Reject flow. Keep Gmail working as a rollback until Telegram's authorized recipient, approve/reject, timeout and resume behavior pass. Then run thorough regressions, clean obsolete nodes, and only afterward switch Meta publishing from TEST to real Premuda accounts.
+
+**Status:** **Planned, not implemented**. Gmail remains operational.
+
 ## Current state and important unfinished work
 
-**Verified by user through 22 Nov:** full supervised TP Line 9401 path, first synthetic then real-source run, WordPress updates, Gmail approval, TEST Facebook and TEST Instagram feed posts.
+**Verified by user through 26 Nov:** supervised **Stories-only** main workflow published FB TEST and IG TEST Stories and updated WordPress. Earlier feed-post and live TP Line milestones remain historically valid. **No Telegram approval or production-account Stories have been implemented.**
 
-**Next three regression tests:** unchanged notice → no duplicate; **NOTICE_REMOVED** → WP only and no “all clear”; fresh notice after removal → one approved event and complete TEST distribution.
-
-**Before public production:** inspect/export the actual current n8n workflow, check source unpinned and scheduling, protect Meta credentials, verify WP visibility, assess pending approvals, and devise a minimal response to **partial social failure** (one network may publish while the other fails). **Telegram and Stories have not been implemented.**
+**Next priorities:** Telegram approval with Gmail rollback → supervised regression suite (unchanged, irrelevant route, updated notice, rejection/timeout, `NOTICE_REMOVED`, new interruption after removal, long Story text, partial FB/IG failure/idempotency) → remove disconnected feed/test clutter and audit actual workflow JSON → restore source/snapshot/WordPress after simulation and intentionally switch to real FB/IG destinations. Check exposed token rotation and current schedule.
 
 ## Sources / evidence trail
 
@@ -156,4 +168,4 @@
 - [Next-session handoff](../context/next-session.md).
 - [MVP plan](../MVP_PLAN.md).
 
-**Accuracy note:** Git commits and retrospective chat summaries are not a definitive deployment log. Dates marked as ranges refer to design/test periods. Past document sections sometimes reflect an earlier architecture; use the 22 Nov handoff as the latest tested milestone. All external-publication copy should be checked by the project owner before release.
+**Accuracy note:** Git commits and retrospective chat summaries are not a definitive deployment log. Dates marked as ranges refer to design/test periods. Past document sections sometimes reflect an earlier architecture; use the 26 Nov handoff as the latest tested milestone. All external-publication copy should be checked by the project owner before release.
