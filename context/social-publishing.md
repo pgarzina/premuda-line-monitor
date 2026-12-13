@@ -1,3 +1,15 @@
+# Social publishing — production checkpoint 13 December 2026
+
+**Current:** production Story branches connected behind `PROD - Publishing Guard`; separate TEST branches retained disconnected, internally wired. No feed nodes, no Gmail, no publishMode switch. No pinned data. Owner deliberately skipped production credential checks; do not claim Meta authorization or first real Story publication verified.
+
+Approval: Telegram Send and Wait, authorized recipient, approve/reject, 60 min timeout -> Save Approval Decision -> Approved for Social? true only. Story builder passes full announcementText as storyText. Shared template now points to official TP Line status site; WP media upload uses premuda-story.png. Guard checks known simulation markers (not a general dry run). FB production: /photos with published=false -> /photo_stories with returned photo_id. IG production: /media with media_type=STORIES -> Wait amount 20 -> GET container status_code -> FINISHED -> /media_publish with creation_id. Correct production account IDs and credentials references confirmed against previous setup, no token validation. See [handoff](next-session.md) for limitations and operation.
+
+If auth fails, use a temporary standalone HTTP Request GET with correct production bearer credential and configured account ID: FB ?fields=id,name; IG ?fields=id,username. Read access is not proof of Story publish permission. No real test cancellation. Inspect both platforms before retrying a failed execution. Keep secrets/recipient IDs out of docs and raw exports out of GitHub.
+
+---
+
+## Historical notes (superseded by current checkpoint)
+
 # Social publishing — Facebook & Instagram
 
 **Current checkpoint (26 Nov 2026):** User reported a successful supervised **main-flow E2E** with WordPress status update and published **Facebook + Instagram TEST Stories**. Stories-only replaces the previously tested feed-post approach. **No post-success n8n JSON was supplied**; inspect the live canvas before further changes. All older feed-post notes below are historical unless explicitly referenced.
