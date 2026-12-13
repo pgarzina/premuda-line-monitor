@@ -1,5 +1,22 @@
 # Premuda Line Monitor — MVP Delivery Plan
 
+**Current checkpoint — 13 December 2026: MVP deployed, production E2E acceptance pending.** See [latest handoff](context/next-session.md). The sections below are historical, not instructions to repeat development.
+
+- [x] TP Line monitoring, AI extraction/Jev classification, event persistence and WordPress mirror.
+- [x] TEST FB/IG Stories E2E; Gmail replaced by Telegram approve/reject/timeout.
+- [x] Separate TEST/PROD branches, cleanup, simulation-marker guard, test row cleanup.
+- [x] GPT-6.1 Terra replacement; live notice removal and unchanged run verified by owner.
+- [x] Production schedule connected/enabled and workflow published (final export active:true).
+- [ ] Observe successful scheduled execution.
+- [ ] First genuine Telegram-approved FB and IG production Story; production token validity/permissions not yet verified.
+- [ ] Resolve only actual operational blockers; do not run fake production notices.
+
+Known limitations and recovery in [handoff](context/next-session.md). Jadrolinija, HAK, Viber and further reliability work deferred.
+
+---
+
+# Premuda Line Monitor — MVP Delivery Plan
+
 **Checkpoint: 26 November 2026.** User confirmed a supervised main-workflow run published **Facebook TEST Story + Instagram TEST Story and updated WordPress**. Publishing is now **Stories-only** using a dynamic full-notice image on a reusable Premuda aerial-photo template. **Gmail remains the approval mechanism; Telegram is next.** This is **not** unattended production or full regression sign-off. No post-success exported JSON has been reviewed. [Latest handoff](context/next-session.md).
 
 ## Next session — release sequence (supersedes the older feed-post plan)
