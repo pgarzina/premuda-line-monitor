@@ -1,3 +1,11 @@
+# Decisions — latest checkpoint 13 December 2026
+
+Current decisions superseding historical ADRs: Telegram replaces Gmail; Stories-only; both TEST and PROD branches retained in the same workflow with manual wiring, no publishMode switch; full notice on image with official TP Line URL; GPT-6.1 Terra replaces deprecated GPT-5-mini; single approval candidate guard rather than looping; minimal known-marker production guard; supervised MVP deployed without read-only credential validation, acceptance based on scheduled runs and first genuine publication. See [handoff](next-session.md) and [decision timeline](../docs/DECISION_TIMELINE.md) for detailed rationale and limitations.
+
+---
+
+## Historical ADRs
+
 # Decisions / ADRs
 
 > **Historical decisions (18 November 2026):** ADR-014–016 at the bottom describe the latest social-post rules, isolated TEST environment and Instagram System User token. ADR-001–013 document historical rationale and may describe superseded wiring. See [workflow.md](workflow.md), [social-publishing.md](social-publishing.md) and [next-session.md](next-session.md).
