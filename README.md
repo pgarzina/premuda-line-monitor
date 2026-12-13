@@ -1,55 +1,39 @@
 # Premuda Line Monitor (Stanje linija)
 
-n8n Cloud workflow for notices affecting **TP Line 9401 / Premuda**. It monitors the operator's [status page](https://www.tp-line.hr/hr/stanjelinija), compares snapshots, filters out unrelated changes, persists new notices once, updates a WordPress status page and sends **Gmail approval for social-media posts**.
+n8n Cloud monitor for **TP Line 9401 / Premuda**: compare official [operator status](https://www.tp-line.hr/hr/stanjelinija) snapshots, extract and classify notices, deduplicate events, mirror current notices in WordPress and request Telegram approval for Facebook/Instagram Stories.
 
-> **Checkpoint — 26 November 2026:** One supervised **main-flow Stories-only end-to-end TEST** passed: WordPress status page updated and both FB TEST and IG TEST Stories appeared. A reusable Premuda aerial-photo template is filled with the full announcement from TP Line (rather than a static website redirect). **Gmail approval still active.** Telegram approval, thorough regression tests, node cleanup and real social account cutover are **next**; no unattended production Stories launch has been verified. [Start with the next-session handoff](context/next-session.md).
-
-## Writing and project retrospective
-
-- **[Blog post draft — Building an AI-Powered Ferry Disruption Monitor for a Small Croatian Island](docs/blog/premuda-monitor-retrospective-draft.md)** — a first-person article draft, not published externally.
-- **[Decision and pivot timeline](docs/DECISION_TIMELINE.md)** — chronological record of implementations, replacements, corrected diagnoses, and proposals (including **feed posts → Stories**, implemented and TEST-verified, and **Gmail → Telegram**, planned).
+> **13 December 2026 — MVP deployed.** Final export confirms active workflow, enabled 30-minute schedule, production Story branches connected behind a known-simulation-marker guard, TEST branches disconnected and no pinned data. Live NOTICE_REMOVED → WordPress update and subsequent unchanged run passed with GPT-6.1 Terra. Automatic scheduled execution and first genuine production FB/IG Stories remain to be observed; production credential checks deliberately deferred.
 
 ## Start here
 
-1. **[Next-session handoff](context/next-session.md)** — latest verified results, risks and the next grouped implementation batch.
-2. **[Social publishing setup](context/social-publishing.md)** — production/TEST account separation, TEST/production account separation, working Meta auth, dynamic Story image generation and next regression/cutover steps.
-3. [Current workflow reference](context/workflow.md) and [flow diagram](docs/FLOW_GUIDE.md) — actual nodes/connections from the most recent supplied JSON.
-4. [MVP plan](MVP_PLAN.md), [priority backlog](BACKLOG.md), [testing evidence](context/testing.md) and [decisions](context/decisions.md).
-5. [Conversation chronology](context/conversation-history.md), [requirements](context/requirements.md), [fixtures](fixtures/) and [effort log](TIME_LOG.md).
+- [Next-session handoff](context/next-session.md) — canonical checkpoint and next actions.
+- [Workflow reference](context/workflow.md) · [Flow guide](docs/FLOW_GUIDE.md) · [Social publishing](context/social-publishing.md)
+- [MVP plan](MVP_PLAN.md) · [Testing](context/testing.md) · [Backlog](BACKLOG.md)
+- [Decision timeline](docs/DECISION_TIMELINE.md) · [Decisions](context/decisions.md) · [Conversation chronology](context/conversation-history.md)
+- [Blog draft](docs/blog/premuda-monitor-retrospective-draft.md) (historical draft, not published) · [Effort log](TIME_LOG.md)
 
-## Current architecture (latest observed, 26 Nov)
+## Architecture
 
 ```text
-Manual Trigger / Schedule Trigger (30-minute cadence when enabled)
-  -> Official TP Line status -> HTML text -> snapshot compare -> OpenAI extraction + Jev
-       unchanged / unrelated route -> no social output
-       NEEDS_REVIEW -> stop
-       NOTICE_REMOVED -> WordPress current status only, no social
-       CANCELLATION_ADDED_OR_UPDATED
-          -> validate + dedupe + persist new event
-          -> WordPress update + snapshot synchronization
-          -> Prepare Approval Candidates -> Gmail Approve/Reject
-             -> Save Approval Decision -> Approved for Social?
-                approved -> Build Social Post (full announcementText as storyText)
-                  -> Get Story Template (blank 9:16 Premuda photo/white panel)
-                  -> Render Story Image -> Upload Story Media to WP
-                  -> FB TEST unpublished photo -> FB photo Story
-                  -> IG TEST Story container -> Wait/Check -> publish IG Story
+Schedule (30 minutes) -> live TP Line -> HTML -> compare snapshot
+  unchanged -> stop
+  changed -> GPT-6.1 Terra structured extraction -> Jev classification
+    NO_RELEVANT_CHANGE -> snapshot only
+    NEEDS_REVIEW -> stop/error
+    NOTICE_REMOVED -> WordPress -> snapshot (no Story, no inferred resumption)
+    CANCELLATION_ADDED_OR_UPDATED -> validate/dedupe/insert/verify
+      -> WordPress -> snapshot
+      -> Telegram approval -> save decision -> approved only
+         -> render full notice on Story template -> WP media upload
+         -> PROD Publishing Guard -> FB photo Story + IG Story container/publish
 ```
 
-WordPress mirrors current official notices separately from social approval. The 26 Nov Story test was supervised in the existing main workflow; **no final JSON export after the successful test is available**. The user removed `Social Publish Enabled?`/`publishMode`; the last reviewed export still had an `HTML` mock pin, the schedule disabled, and disconnected older production feed nodes. Do not infer the canvas is ready for automatic production publication.
+TEST social branches remain in the main workflow for manual reconnection when troubleshooting. They do not isolate WordPress or data tables. Manual Trigger currently disconnected. No permanent feed posts. WordPress mirrors official notices independently of social approval.
 
-## What is verified / what remains
+## Operations
 
-- **Verified by user:** successful supervised main-flow TEST Stories on both Facebook and Instagram and WordPress status-page update (26 Nov). Earlier feed-post E2E and official live TP Line source smoke test (22 Nov) are historical successes.
-- **Next:** replace Gmail approval with Telegram (Approve/Reject, timeout, authorized chat), keeping Gmail fallback until tested; regression-test unchanged, unrelated, `NOTICE_REMOVED`, updated and fresh-after-removal cases; test long notice fit and partial one-platform failures; simplify disconnected nodes; then intentionally switch to real Premuda accounts.
-- **Still unverified:** full retry/idempotency, long/multiline visual fits, Telegram approvals, the final published n8n revision, unattended schedule, and production Story posting.
-- **Operational caveats:** synthetic `HTML` pin and real WP page/event table can affect public state; restore live snapshot and page after tests. Verify IG wait unit in Seconds, credential token validity and account IDs before switching from TEST.
+Keep the deployed MVP running; check n8n executions and manually verify the first genuine Telegram-approved Story on both production platforms. Known limitations: one-candidate approval guard, no automatic recovery for pending/partial publications, one IG readiness check, no error-notification flow. See the handoff for exact limitations and evidence.
 
-## Security / publishing rules
+## Security
 
-**Never commit raw n8n exports, Meta access tokens, webhook URLs/IDs, private email addresses or credential payloads.** Historical chat exposure of some Facebook Page tokens requires checking revocation and rotating affected credentials; no secrets belong in this repository. If publishing the repository openly, scrub all execution/account metadata first.
-
-**Current connected publisher targets must remain TEST-only** until an explicit production cutover. `Social Publish Enabled?` and `publishMode` were removed by the user during the Stories migration; neither provides a safety switch now. Keep human approval and verify FB/IG account IDs and tokens before running. TEST Stories are publicly visible; label mock content. Never publish fictional sailing details on the real Premuda profiles.
-
-For the next exact steps, read [context/next-session.md](context/next-session.md).
+Never commit raw n8n exports, tokens, private recipient IDs, webhook identifiers or credential payloads. Previously exposed tokens should be revoked/rotated; resolution unverified. Keep all secrets in n8n credentials. Never publish fake cancellations to real accounts; compare source before approval. Historical docs describe superseded decisions; the 13 Dec handoff is authoritative.
