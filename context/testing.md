@@ -1,3 +1,23 @@
+# Testing — 13 December 2026 checkpoint
+
+| Case | Evidence | Result |
+|---|---|---|
+| Supervised main-flow WordPress + TEST FB/IG Stories | Owner report 26 Nov | PASS |
+| Telegram approve/reject/timeout | Earlier direct node tests; owner reported additional tests worked | PASS for tested cases |
+| Live source after GPT-6.1 Terra replacement | Owner ran workflow, Jev NOTICE_REMOVED, WP updated | PASS |
+| Repeat unchanged source | Owner reported Has Page Changed? false | PASS |
+| Production wiring and enabled schedule | Final export active:true; 30-minute schedule connected, PROD guard/branches connected, TEST disconnected, no pins | Static review PASS |
+| Scheduled run after 13 Dec deployment | No execution evidence yet | Pending |
+| Production credential read checks | Owner chose to skip | Not tested |
+| First genuine production FB/IG Stories | No result yet | Pending |
+| Multiple simultaneous approvals, partial publish recovery, long notice fit, approval freshness | No full evidence; known limitations | Not certified |
+
+Do not run fake cancellations against production. Next: review scheduled runs and first real cancellation; compare official source before approving and verify both Stories. No regression suite rerun unless needed. See [handoff](next-session.md).
+
+---
+
+## Historical testing checkpoints (superseded where conflicting)
+
 # Testing — completed and remaining
 
 ## Latest result — 26 November 2026: Stories-only supervised E2E
