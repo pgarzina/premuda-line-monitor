@@ -1,3 +1,32 @@
+# Premuda Line Monitor — deployed flow (13 December 2026)
+
+```mermaid
+flowchart TD
+    S["Schedule 30 min"] --> H["TP Line HTML / compare snapshot"]
+    H --> C{"Page changed?"}
+    C -->|No| END["Stop"]
+    C -->|Yes| A["GPT-6.1 Terra extraction / Jev"]
+    A -->|Unrelated| SNAP["Update snapshot"]
+    A -->|Needs review| ERR["Stop / error"]
+    A -->|Notice removed| WP["Build WordPress content / update page"]
+    A -->|New or updated cancellation| D["Validate / dedupe / insert / verify / guard"]
+    D --> WP
+    WP --> SNAP
+    D --> T["Prepare Approval Candidates / Telegram"]
+    T --> Q{"Save decision / approved?"}
+    Q -->|No| END
+    Q -->|Yes| R["Build Social Post / render image / WP media upload"]
+    R --> G["PROD Publishing Guard"]
+    G --> F["FB unpublished photo / photo Story"]
+    G --> I["IG Story container / wait / check FINISHED / publish"]
+```
+
+Active and published per final export. Manual Trigger and TEST publishing branches disconnected. No social output on removal or unrelated route. For evidence and limitations see [handoff](../context/next-session.md).
+
+---
+
+## Historical diagrams (superseded)
+
 # Premuda Line Monitor — visual workflow guide
 
 > **Current observed design (26 November 2026).** The user reported a successful main-flow WordPress + TEST FB Story + TEST IG Story E2E run. This is based on earlier supplied JSON plus the user's later edits/report; **there is no post-success full export**. The historic 18 Nov diagrams are retained below as historical only.
