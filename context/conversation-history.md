@@ -1,3 +1,14 @@
+# Conversation chronology — 26 November–13 December 2026 update
+
+- Implemented Telegram bot approval in main n8n flow; approve/reject/timeout verified; user ran additional tests and confirmed they worked.
+- Replaced Story template destination with official TP Line status URL. Removed Gmail and legacy feed nodes; duplicated TEST Story branches instead of replacing them, preserving troubleshooting workflow. Configured production IDs/credentials. Simplified Build Social Post and filename; added multiple-candidate guard. Owner cleaned simulated announcement rows and retained snapshot.
+- On 13 Dec resumed after break; owner requested minimum changes and no overengineering. GPT-5-mini deprecated error -> changed OpenAI model to gpt-6.1-terra. Live NOTICE_REMOVED run updated WP, second run unchanged. Owner skipped read-only Meta checks, connected PROD guard and branches, enabled schedule, published. Final export reviewed; active:true, 30 min cadence, Europe/Zagreb, no pins, TEST and manual trigger disconnected. Production first real Story and first scheduled run not yet observed.
+- Session wrapped up with repo documentation refresh. Resume from [next-session.md](next-session.md).
+
+---
+
+## Historical chronology
+
 # Project conversation chronology (reconstructed)
 
 ## November 23–26, 2026 — Story-only pivot and successful TEST E2E
