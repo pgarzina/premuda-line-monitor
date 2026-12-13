@@ -1,3 +1,11 @@
+# Effort log — 13 December 2026 update
+
+Stage: deployed supervised MVP; scheduled and real production Story acceptance pending. Sessions 26–29 Nov (Telegram, TEST/PROD branches and cleanup) and 13 Dec (model replacement, live runs, cutover, documentation) occurred. No measured hands-on durations provided; do not invent additional hours or update historical estimates as if measured.
+
+---
+
+## Historical effort estimates
+
 # Premuda Line Monitor — Effort Log
 
 **Last updated:** 19 November 2026  
