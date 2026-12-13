@@ -1,3 +1,13 @@
+# Backlog — deployed MVP checkpoint 13 December 2026
+
+**Immediate acceptance only:** observe scheduled execution; verify first genuine Telegram-approved FB/IG Stories; repair credentials if needed. No fabricated production test. See [handoff](context/next-session.md).
+
+**Deferred unless operationally needed:** error notifications; move multi-candidate safeguard earlier / implement multiple approvals; pending recovery; per-platform results/idempotency and partial recovery; bounded IG readiness handling; approval freshness; exact sailing identity; timestamp semantics; long notice fit; isolate shared WP/tables for mock tests. Future: Jadrolinija, improved status page, HAK, Viber. Owner prefers grouped steps and no overengineering.
+
+---
+
+## Historical backlog (older launch blockers superseded)
+
 # Premuda Line Monitor — MVP & Improvement Backlog
 
 **Current priorities: 26 November 2026.** User confirmed **one supervised Stories-only E2E pass**: WordPress updated and both TEST Facebook and TEST Instagram Stories were published from the main n8n workflow. Feed posts have been superseded, Gmail is still the working approval path, and production Stories are **not live/verified**. [Next-session handoff](context/next-session.md).
