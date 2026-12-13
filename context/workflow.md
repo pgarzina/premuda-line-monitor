@@ -1,3 +1,37 @@
+# Current n8n workflow — 13 December 2026
+
+**Authoritative static export:** `Premuda - Line Status Monitor (1)(4).json`, version `4fc57d34-d808-453d-9dac-b2a60a0b1f2a`. Active, schedule every 30 minutes (Europe/Zagreb), no pins, manual trigger disconnected. Raw export intentionally not committed.
+
+```text
+Schedule Trigger -> Get TP line status -> HTML -> Get Previous Snapshot
+ -> Compare Snapshots -> Has Page Changed? [true] -> AI Extract Notices (gpt-6.1-terra)
+ -> TypeSafe AI1 (jev-latest)
+   CANCELLATION_ADDED_OR_UPDATED -> Prepare Premuda Event -> Collect Premuda Events
+     -> Get Stored Premuda Events -> Find Missing Premuda Events -> Has Missing Premuda Events?
+       true -> Expand Missing Premuda Events -> Insert Missing Premuda Events
+       false -> directly verify
+     -> Get Stored Premuda Events (Verify) -> Verify Complete Premuda Batch
+     -> All Premuda Events Stored? -> Snapshot Update Guard -> Safe to Update Snapshot?
+        true -> Build WordPress Content -> Update a page -> Update Snapshot
+        true -> Prepare Approval Candidates -> Approve Premuda Notice - Telegram
+             -> Save Approval Decision -> Approved for Social? [true]
+             -> Build Social Post -> Get Story Template -> Render Story Image -> Upload Story Media
+             -> PROD - Publishing Guard
+                -> PROD Upload FB Story Photo -> PROD Publish FB Story
+                -> PROD - Create IG Story Container -> PROD - Wait for IG Container
+                   -> PROD - Check IG Story Container -> PROD - IG Container Ready?
+                   -> [true] PROD - Publish IG Story
+   NOTICE_REMOVED -> Build WordPress Content -> Update a page -> Update Snapshot
+   NO_RELEVANT_CHANGE -> Update Snapshot
+   NEEDS_REVIEW -> Stop - Needs Review
+```
+
+Data tables: `premuda_line_state` (lineKey TPLine-9401, pageText, pageHash, lastCheckedAt), `premuda_line_announcements` (eventKey, operator, line, status, announcementText, sourceUrl, approvalStatus, detectedAt). WP page 1569. Event key TPLine-9401-DD.MM.YYYY-hash. Approval outcomes approved/rejected/needs_review; timeout 60 min. Multiple missing candidates throw after persistence; manual handling needed. PROD guard catches known simulation markers; TEST branches disconnected internally intact. IG false output unconnected. See [handoff](next-session.md) for runtime evidence and limitations.
+
+---
+
+## Historical workflow notes (superseded by above)
+
 # Current n8n workflow — operational notes updated 26 November 2026
 
 **Latest user-confirmed behavior (26 Nov 2026):** supervised existing **main** workflow updated WordPress and published TEST Facebook + TEST Instagram **Stories** for the simulated 9401 notice. This supersedes the previous feed-post output. It is not confirmation of production rollout, schedule reliability, or retry/idempotency.
