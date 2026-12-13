@@ -1,3 +1,22 @@
+# Decision timeline — deployment update, 13 December 2026
+
+## 26–29 November — Approval and publishing simplification
+
+- **Gmail -> Telegram:** implemented in main workflow, authorized chat, approve/reject and 60-minute timeout. Direct approval, rejection and timeout tests observed; owner reported additional successful tests. Gmail node removed after testing.
+- **Story destination link:** owner chose official TP Line status URL on Story template rather than premuda.hr status page until additional operators are integrated.
+- **Keep both publishing environments:** owner rejected replacing TEST nodes with production nodes; duplicated the seven working Story nodes and configured real account IDs/credentials. Manual reconnection rather than extra Switch or routing config. Legacy disconnected feed nodes removed.
+- Simplified social builder to storyText, neutralized media filename, cleaned simulated DB rows while retaining baseline. One-candidate guard added, rather than loops. Production-only marker guard proposed and subsequently connected.
+
+## 13 December — Model deprecation and MVP launch
+
+- GPT-5-mini returned a deprecation error in n8n. Replaced with GPT-6.1 Terra, no prompt/schema refactor. Live run classified NOTICE_REMOVED and updated WP; repeat unchanged run stopped before AI.
+- Owner explicitly chose minimal changes and skipped read-only Meta credential tests. Connected PROD guard and real Story branches, disconnected TEST and manual trigger, enabled 30-minute schedule and published. Final JSON confirms active:true, no pins, correct wiring.
+- **Status: deployed, production E2E acceptance pending.** First automatic scheduled run and first real FB/IG Stories not yet observed. No fake production notices. Known limitations documented in [handoff](../context/next-session.md).
+
+---
+
+## Historical timeline (through 26 November; current-status statements below are superseded)
+
 # Premuda Line Monitor — Decision and Pivot Timeline
 
 > **Working research notes — updated 26 November 2026.** The dates below are the best-supported conversation/workflow checkpoints, not always exact deployment times. This document is deliberately explicit about **implemented**, **replaced**, **reverted**, **tested**, and **proposed** changes. It is a companion to the [blog draft](blog/premuda-monitor-retrospective-draft.md).
