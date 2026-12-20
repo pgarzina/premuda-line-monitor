@@ -1,4 +1,4 @@
-# Premuda Line Monitor — deployed flow (13 December 2026)
+# Premuda Line Monitor — deployed flow (20 December 2026)
 
 ```mermaid
 flowchart TD
@@ -7,21 +7,28 @@ flowchart TD
     C -->|No| END["Stop"]
     C -->|Yes| A["GPT-6.1 Terra extraction / Jev"]
     A -->|Unrelated| SNAP["Update snapshot"]
-    A -->|Needs review| ERR["Stop / error"]
+    A -->|Needs review or new possible interruption| MR["Telegram review (20 min)"]
+    MR --> M{"Review approved?"}
+    M -->|No or timeout| END
+    M -->|Yes| D["Validate / dedupe / insert / verify / guard"]
     A -->|Notice removed| WP["Build WordPress content / update page"]
-    A -->|New or updated cancellation| D["Validate / dedupe / insert / verify / guard"]
+    A -->|New or updated confirmed interruption| D
     D --> WP
     WP --> SNAP
-    D --> T["Prepare Approval Candidates / Telegram"]
-    T --> Q{"Save decision / approved?"}
-    Q -->|No| END
-    Q -->|Yes| R["Build Social Post / render image / WP media upload"]
+    D --> P["Prepare Approval Candidates"]
+    P --> AL{"Already approved in review?"}
+    AL -->|Yes| Q["Save Approval Decision"]
+    AL -->|No| T["Telegram social approval (60 min)"]
+    T --> Q
+    Q --> OK{"Approved for Social?"}
+    OK -->|No| END
+    OK -->|Yes| R["Build Social Post / render image / WP media upload"]
     R --> G["PROD Publishing Guard"]
     G --> F["FB unpublished photo / photo Story"]
     G --> I["IG Story container / wait / check FINISHED / publish"]
 ```
 
-Active and published per final export. Manual Trigger and TEST publishing branches disconnected. No social output on removal or unrelated route. For evidence and limitations see [handoff](../context/next-session.md).
+Active and published per final inspected export. Manual Trigger and TEST publishing branches disconnected. No social output on removal or unrelated route. Manual approval is not a bypass of deterministic validation. Dec 20 first genuine warning passed with both Stories after FB credential recovery. For evidence and limitations see [handoff](../context/next-session.md).
 
 ---
 
