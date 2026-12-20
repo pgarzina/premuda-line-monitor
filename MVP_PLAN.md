@@ -1,15 +1,16 @@
 # Premuda Line Monitor — MVP Delivery Plan
 
-**Current checkpoint — 13 December 2026: MVP deployed, production E2E acceptance pending.** See [latest handoff](context/next-session.md). The sections below are historical, not instructions to repeat development.
+**Current checkpoint — 20 December 2026: deployed MVP, supervised production E2E with recovery passed.** See [latest handoff](context/next-session.md). Sections below are historical, not instructions to repeat development.
 
 - [x] TP Line monitoring, AI extraction/Jev classification, event persistence and WordPress mirror.
 - [x] TEST FB/IG Stories E2E; Gmail replaced by Telegram approve/reject/timeout.
 - [x] Separate TEST/PROD branches, cleanup, simulation-marker guard, test row cleanup.
 - [x] GPT-6.1 Terra replacement; live notice removal and unchanged run verified by owner.
-- [x] Production schedule connected/enabled and workflow published (final export active:true).
-- [ ] Observe successful scheduled execution.
-- [ ] First genuine Telegram-approved FB and IG production Story; production token validity/permissions not yet verified.
-- [ ] Resolve only actual operational blockers; do not run fake production notices.
+- [x] Production schedule connected/enabled and workflow published (final export active:true); scheduled executions observed.
+- [x] Explicit possible_interruption warning status; NEEDS_REVIEW early Telegram approval, no duplicate prompt, existing validation retained.
+- [x] First genuine warning manually approved, WP and snapshot updated, both FB/IG production Stories owner-confirmed after FB token repair and failed-execution retry.
+- [x] Dedicated production Meta system user and Facebook Page token; existing TEST assets retained.
+- [ ] Observe routine unattended use and address only real failures (no blanket reliability certification or fake production tests).
 
 Known limitations and recovery in [handoff](context/next-session.md). Jadrolinija, HAK, Viber and further reliability work deferred.
 
