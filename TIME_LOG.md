@@ -1,6 +1,6 @@
-# Effort log — 13 December 2026 update
+# Effort log — 20 December 2026 update
 
-Stage: deployed supervised MVP; scheduled and real production Story acceptance pending. Sessions 26–29 Nov (Telegram, TEST/PROD branches and cleanup) and 13 Dec (model replacement, live runs, cutover, documentation) occurred. No measured hands-on durations provided; do not invent additional hours or update historical estimates as if measured.
+Stage: deployed supervised MVP with first production Stories verified after recovery. Sessions 26–29 Nov (Telegram, TEST/PROD branches and cleanup), 13 Dec (model replacement, live runs, cutover and docs), and 20 Dec (possible interruption handling, Telegram review and flag, static/local tests, production Meta system user/credential recovery, live Stories confirmation and handoff) occurred. No measured hands-on durations provided; do not invent additional hours or update historical estimates as if measured.
 
 ---
 
