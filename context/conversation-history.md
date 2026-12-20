@@ -1,3 +1,16 @@
+# Project conversation chronology — 20 December 2026
+
+## December 20 — First live warning review and production publication
+
+- Owner reported NEEDS_REVIEW error (page hash 8f6040b, no snapshot update) on genuine 9401 possible interruption, requested Telegram review and approved continuation.
+- Added review Telegram/IF, status in extractor and classifier, code acceptance and manualReviewApproved flag; avoided duplicate prompt. Final export reviewed twice; both status arrays and IF true/false wiring corrected, expressions locally tested. Manual review remains bounded by deterministic notice validation.
+- Executed real workflow; snapshot updated; FB Story upload got 401 OAuthException 190/467. IG branch had not executed. Existing Meta system user had only TEST assets; owner created Premuda n8n PROD, generated token and retrieved production Page token, refreshed FB credential. Retried failed execution #1148 with current version. Owner: “success! both IG and FB posts are up!”
+- No live workflow change after successful retry. Leave monitor running every 30 minutes. Wrap-up documentation refreshed, [next-session handoff](next-session.md) authoritative. No credentials committed.
+
+---
+
+## Previous chronology (13 December checkpoint and historical sessions)
+
 # Conversation chronology — 26 November–13 December 2026 update
 
 - Implemented Telegram bot approval in main n8n flow; approve/reject/timeout verified; user ran additional tests and confirmed they worked.
