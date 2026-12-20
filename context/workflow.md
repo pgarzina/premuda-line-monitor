@@ -1,11 +1,14 @@
-# Current n8n workflow — 13 December 2026
+# Current n8n workflow — 20 December 2026
 
-**Authoritative static export:** `Premuda - Line Status Monitor (1)(4).json`, version `4fc57d34-d808-453d-9dac-b2a60a0b1f2a`. Active, schedule every 30 minutes (Europe/Zagreb), no pins, manual trigger disconnected. Raw export intentionally not committed.
+**Authoritative static export:** `Premuda - Line Status Monitor (1)(5).json`, 54 nodes. Active, schedule every 30 minutes (Europe/Zagreb), no pins, manual trigger disconnected. Raw export intentionally not committed. First production warning and both Stories owner-confirmed after credential recovery; see [handoff](next-session.md).
 
 ```text
 Schedule Trigger -> Get TP line status -> HTML -> Get Previous Snapshot
  -> Compare Snapshots -> Has Page Changed? [true] -> AI Extract Notices (gpt-6.1-terra)
  -> TypeSafe AI1 (jev-latest)
+   NEEDS_REVIEW -> Review Premuda Notice - Telegram (20 min)
+     -> Review Approved? true -> Prepare Premuda Event (same path below)
+     -> reject/timeout: stop, do not update snapshot
    CANCELLATION_ADDED_OR_UPDATED -> Prepare Premuda Event -> Collect Premuda Events
      -> Get Stored Premuda Events -> Find Missing Premuda Events -> Has Missing Premuda Events?
        true -> Expand Missing Premuda Events -> Insert Missing Premuda Events
@@ -13,8 +16,10 @@ Schedule Trigger -> Get TP line status -> HTML -> Get Previous Snapshot
      -> Get Stored Premuda Events (Verify) -> Verify Complete Premuda Batch
      -> All Premuda Events Stored? -> Snapshot Update Guard -> Safe to Update Snapshot?
         true -> Build WordPress Content -> Update a page -> Update Snapshot
-        true -> Prepare Approval Candidates -> Approve Premuda Notice - Telegram
-             -> Save Approval Decision -> Approved for Social? [true]
+        true -> Prepare Approval Candidates -> Already Approved in Review?
+             true -> Save Approval Decision
+             false -> Approve Premuda Notice - Telegram (60 min) -> Save Approval Decision
+             -> Approved for Social? [true]
              -> Build Social Post -> Get Story Template -> Render Story Image -> Upload Story Media
              -> PROD - Publishing Guard
                 -> PROD Upload FB Story Photo -> PROD Publish FB Story
@@ -23,10 +28,14 @@ Schedule Trigger -> Get TP line status -> HTML -> Get Previous Snapshot
                    -> [true] PROD - Publish IG Story
    NOTICE_REMOVED -> Build WordPress Content -> Update a page -> Update Snapshot
    NO_RELEVANT_CHANGE -> Update Snapshot
-   NEEDS_REVIEW -> Stop - Needs Review
 ```
 
-Data tables: `premuda_line_state` (lineKey TPLine-9401, pageText, pageHash, lastCheckedAt), `premuda_line_announcements` (eventKey, operator, line, status, announcementText, sourceUrl, approvalStatus, detectedAt). WP page 1569. Event key TPLine-9401-DD.MM.YYYY-hash. Approval outcomes approved/rejected/needs_review; timeout 60 min. Multiple missing candidates throw after persistence; manual handling needed. PROD guard catches known simulation markers; TEST branches disconnected internally intact. IG false output unconnected. See [handoff](next-session.md) for runtime evidence and limitations.
+Data tables: `premuda_line_state` (lineKey TPLine-9401, pageText, pageHash, lastCheckedAt), `premuda_line_announcements` (eventKey, operator, line, status, announcementText, sourceUrl, approvalStatus, detectedAt). WP page 1569. Event key TPLine-9401-DD.MM.YYYY-hash. Approval outcomes approved/rejected/needs_review.
+
+- AI Extract Notices has `possible_interruption` in BOTH previous/current status enums. New or updated warning -> NEEDS_REVIEW; unchanged -> no material change; removed -> NOTICE_REMOVED unless another material notice takes precedence. Jev's illustrative status list still omitted possible_interruption in last export; explicit routing rules include it.
+- Prepare Premuda Event compares validated notice signatures, includes possible_interruption in valid statuses and event filtering, preserves actual status, checks `$input.first().json.data?.approved === true` for warning and sets `manualReviewApproved`. This execution-only flag survives the in-memory batch through Prepare Approval Candidates; not stored as a new data-table column.
+- Safe events, approval candidates and social builder accept interrupted/possible_interruption. `Already Approved in Review?` checks `$json.manualReviewApproved === true`. Save Approval Decision approves if the candidate's flag or direct response is true; false -> rejected; missing -> needs_review. No second approval for the warning. Old Stop - Needs Review node disconnected; real invalid data still fails closed.
+- Multiple missing candidates throw after persistence; manual handling needed. PROD guard catches known simulation markers; TEST branches disconnected internally intact. IG false output unconnected. No automatic retry or per-platform idempotency. Source/WP may update before social publication; use failed execution recovery, not snapshot resets. See [handoff](next-session.md).
 
 ---
 
