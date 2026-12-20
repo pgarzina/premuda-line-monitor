@@ -1,8 +1,8 @@
-# Backlog — deployed MVP checkpoint 13 December 2026
+# Backlog — deployed MVP checkpoint 20 December 2026
 
-**Immediate acceptance only:** observe scheduled execution; verify first genuine Telegram-approved FB/IG Stories; repair credentials if needed. No fabricated production test. See [handoff](context/next-session.md).
+**Immediate acceptance completed for supervised use:** scheduled executions observed; possible interruption manual review and first real production FB/IG Stories confirmed after credential repair and retry. Keep schedule active. Monitor real errors; no fabricated production test. See [handoff](context/next-session.md).
 
-**Deferred unless operationally needed:** error notifications; move multi-candidate safeguard earlier / implement multiple approvals; pending recovery; per-platform results/idempotency and partial recovery; bounded IG readiness handling; approval freshness; exact sailing identity; timestamp semantics; long notice fit; isolate shared WP/tables for mock tests. Future: Jadrolinija, improved status page, HAK, Viber. Owner prefers grouped steps and no overengineering.
+**Deferred unless operationally needed:** error notifications; move multi-candidate safeguard earlier / implement multiple approvals; pending recovery; per-platform results/idempotency and partial recovery; bounded IG readiness handling; approval freshness; repeated rejected/timeout manual review prompts; exact sailing identity; timestamp semantics; long notice fit; isolate shared WP/tables for mock tests. Future: Jadrolinija, improved status page, HAK, Viber. Owner prefers grouped steps and no overengineering.
 
 ---
 
