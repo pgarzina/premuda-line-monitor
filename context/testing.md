@@ -1,18 +1,20 @@
-# Testing — 13 December 2026 checkpoint
+# Testing — 20 December 2026 checkpoint
 
 | Case | Evidence | Result |
 |---|---|---|
 | Supervised main-flow WordPress + TEST FB/IG Stories | Owner report 26 Nov | PASS |
-| Telegram approve/reject/timeout | Earlier direct node tests; owner reported additional tests worked | PASS for tested cases |
-| Live source after GPT-6.1 Terra replacement | Owner ran workflow, Jev NOTICE_REMOVED, WP updated | PASS |
-| Repeat unchanged source | Owner reported Has Page Changed? false | PASS |
-| Production wiring and enabled schedule | Final export active:true; 30-minute schedule connected, PROD guard/branches connected, TEST disconnected, no pins | Static review PASS |
-| Scheduled run after 13 Dec deployment | No execution evidence yet | Pending |
-| Production credential read checks | Owner chose to skip | Not tested |
-| First genuine production FB/IG Stories | No result yet | Pending |
-| Multiple simultaneous approvals, partial publish recovery, long notice fit, approval freshness | No full evidence; known limitations | Not certified |
+| Regular Telegram approve/reject/timeout | Earlier node tests and owner testing | PASS for tested cases |
+| Live notice removal and unchanged run on new model | 13 Dec owner runs | PASS |
+| Schedule / live source | 20 Dec execution list shows prior successful scheduled runs and failures around warning | Observed; not continuous reliability signoff |
+| New possible_interruption warning extraction and NEEDS_REVIEW Telegram | Genuine 20 Dec operator warning, human approved, WordPress/snapshot updated | PASS supervised |
+| Approved warning validates; unapproved warning and unknown status block | Local harness against exported JS (20 Dec) | PASS local |
+| Manual approval flag retained in in-memory candidates; normal confirmed cancellation still prepares event | Local harness | PASS local |
+| Manual/regular approved, regular rejected/timeout expressions and branch wiring | Static review and local expression evaluation of final export | PASS local |
+| Production FB authorization failure | Live #1148, 401 OAuthException 190/467; snapshot updated, FB and IG not published | Observed failure |
+| Dedicated PROD system user Page token / failed execution recovery | Owner replaced FB credential, retried current version, confirmed both production Stories | PASS supervised recovery |
+| New manual-review reject/timeout end-to-end, confirmed interruption live regression, multiple candidates, partial publish recovery, long notice fit, approval freshness | No full evidence for changed flow | Not certified |
 
-Do not run fake cancellations against production. Next: review scheduled runs and first real cancellation; compare official source before approving and verify both Stories. No regression suite rerun unless needed. See [handoff](next-session.md).
+Do not run fake cancellations against production. The user confirmed both FB and IG production Stories after the retry, not an uninterrupted first pass. No further changes unless real issues arise. See [handoff](next-session.md).
 
 ---
 
