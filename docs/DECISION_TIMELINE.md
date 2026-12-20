@@ -1,4 +1,13 @@
-# Decision timeline — deployment update, 13 December 2026
+# Decision timeline — production acceptance update, 20 December 2026
+
+## 20 December — Possible interruption, Telegram review and production token recovery
+
+- Real source text announced **MOGUĆ PREKID PLOVIDBE** for TP Line 9401, rather than a confirmed cancellation. Earlier NEEDS_REVIEW stopped with no snapshot update. User wanted mobile human review and continuation rather than investigating a failed execution each time.
+- Added explicit `possible_interruption` in both AI status arrays, Jev warning routing and existing event/publishing acceptance checks. Preserve exact original wording; no false conversion to confirmed interruption. NEEDS_REVIEW -> Telegram with 20-minute limit -> approved existing validation, rejected/timeout stops.
+- Reused the incoming manual approval as an execution-only flag. Earlier proposal to inspect a named node's isExecuted in the Code editor hit type-checking issues and risked branch complexity; switched to `manualReviewApproved` propagated through candidates. Already Approved in Review? avoids double approval; other events use existing Telegram approval.
+- Static export review found missing current enum and inverted IF connection; owner corrected both and simplified Save Approval Decision. Final static/local checks passed.
+- First live warning processed and snapshot updated. FB upload failed due to invalid session/token (190/467), preventing IG branch. Existing system user had TEST assets only; created dedicated production System User, retrieved Page token and replaced FB bearer credential. Owner retried failed execution with current version after confirming neither Story published. **Both real Stories confirmed by owner.** IG credential unchanged.
+- Keep existing 30-minute schedule; no automated retries/loops added. Supervised production acceptance achieved; continue observing real use.
 
 ## 26–29 November — Approval and publishing simplification
 
@@ -10,8 +19,7 @@
 ## 13 December — Model deprecation and MVP launch
 
 - GPT-5-mini returned a deprecation error in n8n. Replaced with GPT-6.1 Terra, no prompt/schema refactor. Live run classified NOTICE_REMOVED and updated WP; repeat unchanged run stopped before AI.
-- Owner explicitly chose minimal changes and skipped read-only Meta credential tests. Connected PROD guard and real Story branches, disconnected TEST and manual trigger, enabled 30-minute schedule and published. Final JSON confirms active:true, no pins, correct wiring.
-- **Status: deployed, production E2E acceptance pending.** First automatic scheduled run and first real FB/IG Stories not yet observed. No fake production notices. Known limitations documented in [handoff](../context/next-session.md).
+- Owner explicitly chose minimal changes and skipped read-only Meta credential tests. Connected PROD guard and real Story branches, disconnected TEST and manual trigger, enabled 30-minute schedule and published. Final JSON confirmed active:true, no pins, correct wiring. First genuine Stories next observed 20 Dec.
 
 ---
 
