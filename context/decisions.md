@@ -1,6 +1,16 @@
-# Decisions — latest checkpoint 13 December 2026
+# Decisions — latest checkpoint 20 December 2026
 
-Current decisions superseding historical ADRs: Telegram replaces Gmail; Stories-only; both TEST and PROD branches retained in the same workflow with manual wiring, no publishMode switch; full notice on image with official TP Line URL; GPT-6.1 Terra replaces deprecated GPT-5-mini; single approval candidate guard rather than looping; minimal known-marker production guard; supervised MVP deployed without read-only credential validation, acceptance based on scheduled runs and first genuine publication. See [handoff](next-session.md) and [decision timeline](../docs/DECISION_TIMELINE.md) for detailed rationale and limitations.
+Current decisions superseding historical ADRs: Telegram replaces Gmail; Stories-only; both TEST and PROD branches retained in the same workflow with manual wiring, no publishMode switch; full notice on image with official TP Line URL; GPT-6.1 Terra replaces deprecated GPT-5-mini; single approval candidate guard rather than looping; minimal known-marker production guard; supervised MVP deployed and first real warning/Stories verified after Facebook auth recovery.
+
+## 20 December decisions
+
+- **Warning is distinct from cancellation:** explicit possible_interruption status, new/updated warnings routed to manual review; never reinterpret possible as confirmed. Retain source text.
+- **Human review in the existing flow:** NEEDS_REVIEW -> Telegram (20 min) -> explicit yes continues existing validation and storage. No or timeout ends with no snapshot update; invalid or unknown extracted data may still fail. No general bypass.
+- **One approval:** execution-local manualReviewApproved flag derived from incoming response, propagated through candidates; IF skips duplicate Telegram prompt, uses existing decision storage. No new data table column, retry loop or separate workflow.
+- **Separate production identity:** dedicated Premuda n8n PROD system user with production assets, existing TEST user untouched. Facebook Page bearer credential replaced after 190/467; Instagram existing credential succeeded and was left alone. No tokens in repository.
+- **Recovery only after checking publication state and source freshness:** retry failed execution using prior execution data after repairing cause; snapshot already updated means fresh execution may not announce. No blind partial-success retry.
+
+See [handoff](next-session.md) and [decision timeline](../docs/DECISION_TIMELINE.md) for rationale, evidence and limitations.
 
 ---
 
