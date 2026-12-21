@@ -8,7 +8,7 @@
 
 ## The problem
 
-When strong *bura* wind hits the Adriatic, ferries to Premuda get cancelled. The operator ([TP Line](https://www.tp-line.hr/hr/stanjelinija)) posts a notice on its website, but islanders have to notice it, work out whether it affects line 9401, and pass it on quickly. I help run the island's community association and its website, [premuda.hr](https://premuda.hr), so I set out to automate that loop without ever risking a false "ferries are cancelled" (or "all clear") message.
+When strong winds like *bura* or *jugo* hit the Adriatic, ferries to Premuda get cancelled. The operator ([TP Line](https://www.tp-line.hr/hr/stanjelinija)) posts a notice on its website, but islanders have to notice it, work out whether it affects line 9401, and pass it on quickly. I help run the island's community association and its website, [premuda.hr](https://premuda.hr), so I set out to automate that loop without ever risking a false "ferries are cancelled" (or "all clear") message.
 
 ## What it does
 
