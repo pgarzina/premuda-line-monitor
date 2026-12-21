@@ -13,7 +13,7 @@ When strong winds like *bura* or *jugo* hit the Adriatic, ferries to Premuda get
 ## What it does
 
 - **Monitors** the official status page every 30 minutes and cheaply skips unchanged snapshots.
-- **Extracts** each notice into structured fields (route, date, interruption or possible-interruption status, resumption time, original wording) with an LLM, then **validates** the result with deterministic code.
+- **Extracts** each relevant notice into structured fields using an LLM, then **validates** required fields, formats and consistency using deterministic JavaScript.
 - **Classifies** the change: new or updated cancellation, notice removed, no relevant change, or needs human review.
 - **Deduplicates** events per notice, not per page, so an unrelated route update never re-announces an old Premuda cancellation.
 - **Mirrors** the current official notices on the [Stanje linija](https://premuda.hr/stanje-linija/) page via the WordPress REST API.
